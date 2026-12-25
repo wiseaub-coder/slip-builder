@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prop Slip Builder</title>
+<meta name="theme-color" content="#121214">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slip Builder">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121214;--panel:#1c1c1f;--panel2:#26262b;--ink:#f5f5f6;--mute:#9d9da5;--line:#323238;--lime:#ff4545;--blue:#ff4545;--cyan:#ededf0;--pink:#f2a649;--bad:#f2a649;--red:#ff4545;--good:#4fd08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num-big{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:900;line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.arena{position:relative;overflow:hidden;padding:clamp(28px,5vw,64px) 0 clamp(24px,4vw,44px);background:radial-gradient(ellipse at 80% -10%,rgba(61,92,255,.55),transparent 55%),radial-gradient(ellipse at 0% 110%,rgba(255,45,135,.35),transparent 50%),var(--bg)}
+.arena svg.court{position:absolute;inset:auto 0 0 0;width:100%;height:70%;opacity:.5;pointer-events:none}
+.stripes{position:absolute;right:-80px;top:0;bottom:0;width:340px;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(200,255,46,.12) 26px 40px);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.arena .wrap{position:relative;z-index:1}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px;color:var(--lime)}
+.kicker i{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.arena h1{font-size:clamp(54px,9vw,112px);margin:10px 0 6px;background:linear-gradient(95deg,#fff 30%,var(--cyan) 70%,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+.arena p.lede{max-width:40em;color:#c8ccec;font-size:17px;margin:0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:28px;background:var(--line);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.board div{background:#0a0b12;padding:14px 16px}
+.board span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.board b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:clamp(34px,5vw,52px);line-height:1;color:var(--lime);text-shadow:0 0 18px rgba(200,255,46,.45)}
+.board div:nth-child(2) b{color:var(--cyan);text-shadow:0 0 18px rgba(0,212,255,.45)}
+.board div:nth-child(3) b{color:var(--pink);text-shadow:0 0 18px rgba(255,45,135,.45)}
+.board div:nth-child(4) b{color:#fff;text-shadow:none;font-size:clamp(22px,3vw,30px)}
+@media(max-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="arena">
+<svg class="court" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#ff2d87"/><stop offset=".5" stop-color="#3d5cff"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs><g fill="none" stroke="url(#cg)" stroke-width="2"><path d="M0 300 L120 40 L880 40 L1000 300"/><line x1="500" y1="40" x2="500" y2="300"/><ellipse cx="500" cy="170" rx="110" ry="46"/><path d="M220 40 Q300 230 160 300"/><path d="M780 40 Q700 230 840 300"/></g></svg>
+<div class="stripes"></div>
+<div class="wrap">
+<span class="kicker"><i></i><span id="poolMeta">Loading tonight's pool…</span></span>
+<h1>Slip builder</h1>
+<p class="lede">NBA pick'em slips built from tonight's researched pool, ranked by edge: how far our hit chance beats the break-even each multiplier needs.</p>
+<div class="board" aria-live="polite">
+<div><span>Edge picks</span><b id="bPicks">–</b></div>
+<div><span>Games</span><b id="bGames">–</b></div>
+<div><span>Best edge</span><b id="bEdge">–</b></div>
+<div><span>Top pick</span><b id="bTop">–</b></div>
+</div>
+</div>
+</header>
+
+<style>
+.ticker{display:flex;align-items:stretch;background:#0a0b12;border-block:1px solid var(--line);overflow:hidden;font-size:14px}
+.ticker .tag{flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--pink);color:#fff;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:18px;text-transform:uppercase}
+.tk{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tk div{display:inline-flex;gap:40px;white-space:nowrap;padding:10px 0;will-change:transform}
+.tk button{background:none;border:0;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink);white-space:nowrap}
+.tk button:hover,.tk button:focus-visible{background:var(--panel2)}
+.tk button b{color:var(--lime);margin-right:6px}
+.tk div.paused{animation-play-state:paused}
+.nlist{display:grid;gap:8px}
+.nlist div{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:15px}
+.nlist div.cur{box-shadow:0 0 0 2px var(--lime)}
+.nlist b{display:block;color:var(--lime);font-size:12px;margin-bottom:2px}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tabs{position:sticky;top:0;z-index:20;background:rgba(5,5,7,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mute);text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:20px;text-transform:uppercase;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:#fff;border-color:var(--lime)}
+.locks{display:flex;flex-wrap:wrap;gap:8px;padding-top:18px}
+.lockc{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600}
+.lockc b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:17px;color:var(--cyan)}
+.lockc.soon b{color:var(--pink)}
+.lockc.done{opacity:.5}.lockc.done b{color:var(--mute)}
+.view[hidden]{display:none}
+</style>
+<div class="ticker" aria-label="Injury and lineup news"><span class="tag">News</span><div class="tk"><div id="tk"><span>Loading the latest injury and lineup news…</span></div></div></div>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#build" data-tab="build">Build slips</a><a href="#how" data-tab="how">How it works</a><a href="#results" data-tab="results">Track record</a></div></nav>
+<div class="view" id="v-build">
+<div class="wrap locks" id="locks" aria-label="Game lock times"></div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-block:28px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:18px;align-self:start;position:relative;overflow:hidden}
+@media(min-width:901px){.ctl{position:sticky;top:16px}}
+.ctl::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--pink),var(--blue),var(--cyan),var(--lime))}
+.ctl h2{font-size:30px}
+.ctl label,.lab{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:20px;font-style:italic;transition:transform .12s,background .12s}
+.seg button:hover{transform:translateY(-1px);border-color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 1px var(--cyan),0 8px 22px rgba(61,92,255,.5)}
+select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.go{min-height:56px;border:0;border-radius:14px;background:var(--lime);color:#050507;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:26px;text-transform:uppercase;box-shadow:0 0 28px rgba(200,255,46,.45);transition:transform .12s}
+.go:hover{transform:translateY(-2px)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main class="wrap main">
+<form class="ctl" id="ctl">
+<h2>Game plan</h2>
+<div><span class="lab">Slip size</span><div class="seg" id="size"></div></div>
+<div><span class="lab">Direction</span><div class="seg" id="dir"></div></div>
+<div id="ptWrap" hidden><span class="lab">PrizePicks play</span><div class="seg" id="ptype"></div></div>
+<div class="row2">
+<div><label for="book">Sportsbook</label><select id="book"><option>Underdog</option><option>PrizePicks</option><option>Sleeper</option></select></div>
+<div><label for="count">Slips</label><select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+</div>
+<button class="go" type="submit">Build slips</button>
+<p class="hint" id="bookNote"></p>
+</form>
+
+<style>
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;align-content:start}
+.ticket{background:var(--panel);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.ticket:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--blue),0 18px 40px rgba(61,92,255,.3)}
+.thead{padding:14px 18px;background:linear-gradient(110deg,var(--blue),#6a2dff 60%,var(--pink));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.thead h3{font-size:32px}
+.thead span{font-weight:700;font-size:13px;background:rgba(5,5,7,.35);padding:4px 10px;border-radius:99px}
+.ticket ul{list-style:none;padding:6px 18px;margin:0}
+.ticket li{padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.ticket li:last-child{border-bottom:0}
+.ticket li b{font-weight:700}
+.ticket li .ou{display:inline-block;font-weight:800;font-size:12px;padding:1px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.ou.O{background:var(--lime);color:#050507}.ou.U{background:var(--pink);color:#fff}
+.ticket li small{color:var(--mute);font-size:13px;grid-column:1}
+.ticket li em{font-style:normal;grid-row:1/3;grid-column:2;font-family:"Barlow Condensed",sans-serif;font-weight:900;font-style:italic;font-size:24px;color:var(--lime)}
+.tear{height:18px;position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px) center/100% 2px no-repeat}
+.tear::before,.tear::after{content:"";position:absolute;top:0;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.tear::before{left:-9px}.tear::after{right:-9px}
+.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 18px 8px;gap:8px}
+.tstats div{font-size:12px;color:var(--mute);font-weight:600}
+.tstats strong{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:30px;line-height:1;color:var(--cyan)}
+.tstats div:first-child strong{color:var(--lime)}
+.tstats div:last-child strong{color:var(--pink)}
+.copy{margin:6px 18px 18px;width:calc(100% - 36px);min-height:44px;border-radius:12px;border:1px solid var(--blue);background:transparent;font-weight:700;cursor:pointer}
+.copy:hover{background:var(--blue)}
+.flex{margin:0 18px 10px;padding:10px 12px;background:var(--panel2);border-radius:12px;font-size:13px;color:var(--mute)}
+.flex table{width:100%;border-collapse:collapse;margin-top:6px}
+.flex td{padding:3px 0;color:#d7dbf5}.flex td:last-child{text-align:right;font-weight:700}
+.flex .cash{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#d7dbf5}
+.flex .cash b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:24px;color:var(--lime)}
+.pinb,.addb{min-height:34px;min-width:44px;border-radius:9px;border:1px solid var(--line);background:transparent;font:700 12px Inter,sans-serif;cursor:pointer;padding:0 8px}
+.pinb[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#050507}
+.addb[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#050507}
+.mine{margin-top:26px}
+.mine .ticket{max-width:560px}
+.mwarn{margin:4px 18px 10px;padding:8px 12px;border-radius:10px;background:rgba(255,45,135,.12);color:#ffb3cf;font-size:13px}
+.rmv{min-height:34px;min-width:34px;border-radius:9px;border:1px solid var(--line);background:transparent;cursor:pointer;margin-left:6px}
+.pinned{font-size:11px;font-weight:800;color:var(--pink);margin-left:6px}
+#ptWrap[hidden]{display:none}
+.empty{padding:36px;border:2px dashed var(--line);border-radius:20px;color:var(--mute);text-align:center}
+</style>
+<section aria-label="Your slips"><div id="slips" class="slips"></div></section>
+<section aria-labelledby="myH" class="mine"><h2 id="myH" style="font-size:clamp(34px,5vw,52px)">My slip</h2><p class="hint" style="margin:4px 0 14px">Tap Add on any prop in the edge board to build your own slip. Pinned picks go into every auto-built slip.</p><div id="mySlip"></div></section>
+</main>
+
+<style>
+.poolband{border-top:1px solid var(--line);background:linear-gradient(180deg,#0a0b12,var(--bg));padding-block:32px 48px}
+.poolhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.poolhead h2{font-size:clamp(40px,6vw,64px)}
+.poolhead p{color:var(--mute);max-width:46em;margin:8px 0 0;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.tools select{width:auto;min-width:150px}
+.more{display:block;margin:14px auto 0;min-height:46px;padding:0 22px;border-radius:12px;border:1px solid var(--blue);background:transparent;font-weight:700;cursor:pointer}
+.tN,.tR{border:1px dashed var(--line);color:var(--mute);font-size:13px!important;width:auto!important;padding:0 8px}
+.neg{color:var(--mute)!important}
+.tools input[type=search]{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;width:min(100%,300px)}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:700;padding:4px 12px;white-space:nowrap}
+td{padding:12px;background:var(--panel);vertical-align:middle}
+td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}
+tbody tr:hover td{background:var(--panel2)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tier{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:22px}
+.tA{background:var(--lime);color:#050507;box-shadow:0 0 14px rgba(200,255,46,.5)}.tB{background:var(--blue);color:#fff}.tC{border:1px solid var(--line);color:var(--mute)}
+.ebar{display:flex;align-items:center;gap:8px}
+.ebar i{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--lime))}
+.ebar b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:20px}
+.alt{width:80px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px}
+.ok{color:var(--lime);font-weight:700;font-size:13px}.no{color:var(--bad);font-weight:700;font-size:13px}
+.warn{font-size:12px;color:var(--bad)}
+.lock{width:22px;height:22px;accent-color:var(--pink)}
+.chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.chip.st{background:rgba(255,45,135,.18);color:var(--pink)}.chip.lk{background:var(--panel2);color:var(--mute)}.chip.mv{background:rgba(0,212,255,.15);color:var(--cyan)}
+tr.lkd td{opacity:.45}
+@media(max-width:700px){table{font-size:14px;border-spacing:0}.stack thead{display:none}.stack tr{display:grid;margin-bottom:8px;border-radius:14px;overflow:hidden}.stack td{display:flow-root;padding:6px 14px;padding-inline-start:8.5em;border-radius:0!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:12px;font-weight:700}.stack td:empty{display:none}}
+</style>
+<style>
+.info{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--cyan);font:800 15px/1 Inter,sans-serif;font-style:normal;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0}
+.info:hover{background:var(--cyan);color:#050507}
+.ticket li .ed{grid-row:1/3;grid-column:2;display:flex;align-items:center}
+.ticket li .ed em{grid-row:auto;grid-column:auto}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:50}
+.scrim.on{display:grid}
+.sheet{width:min(560px,100%);max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 0 1px var(--blue),0 30px 80px rgba(61,92,255,.35)}
+.shead{padding:18px 20px;background:linear-gradient(110deg,var(--blue),#6a2dff 60%,var(--pink));display:flex;justify-content:space-between;gap:12px;align-items:start}
+.shead h3{font-size:34px}
+.shead p{margin:6px 0 0;font-size:14px;color:#e6e8ff}
+.x{min-width:44px;min-height:44px;border-radius:12px;border:0;background:rgba(5,5,7,.35);font-size:22px;cursor:pointer}
+.sbody{padding:18px 20px 22px;display:grid;gap:18px}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.big3 div{background:var(--panel2);border-radius:14px;padding:12px;font-size:12px;color:var(--mute);font-weight:700}
+.big3 b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:40px;line-height:1}
+.track{position:relative;height:14px;border-radius:99px;background:var(--panel2)}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--lime))}
+.track s{position:absolute;top:-6px;bottom:-6px;width:3px;background:#fff;border-radius:2px}
+.tlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:8px}
+.fac{display:grid;gap:10px}
+.fac div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;background:var(--panel2);border-radius:12px}
+.fac span{font-size:14px}
+.fac small{grid-column:1/3;color:var(--mute);font-size:12px}
+.fac b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:22px}
+.g{color:var(--lime)}.m{color:var(--cyan)}.r{color:var(--pink)}
+.why{font-size:14px;color:#c8ccec;margin:0}
+</style>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="sheet" id="sheet"></div></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="poolband">
+<div class="wrap">
+<div class="poolhead"><div><h2>The edge board</h2><p>Edge = our estimated chance minus the break-even (1 ÷ multiplier). A is +7% or more, B +5 to +7%, C +3 to +5% (filler only). Every Underdog prop is scored; "No edge" and "Rule" props are shown so you can see why we pass on them, but slips only use A, B and C. Add puts a prop on My slip, Pin locks it into every auto-built slip (up to 2), Skip benches it. Different line at your book? Type it in the box on the card and the pick is re-scored at that line with the same process.</p></div><div class="seg" id="tierF"></div></div>
+<div class="tools"><input type="search" id="q" placeholder="Search player" aria-label="Search player"><select id="fGame" aria-label="Game"><option value="">All games</option></select><select id="fStat" aria-label="Stat"><option value="">All stats</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="3PM">3-pointers</option><option value="PRA">Pts+Reb+Ast</option><option value="PR">Pts+Reb</option><option value="PA">Pts+Ast</option><option value="RA">Reb+Ast</option><option value="BLK">Blocks</option></select><select id="fSide" aria-label="Side"><option value="">Overs and unders</option><option value="O">Overs</option><option value="U">Unders</option></select><select id="fMult" aria-label="Minimum multiplier"><option value="0">Any multiplier</option><option value="1.6">1.6x and up</option><option value="1.75">1.75x and up</option><option value="1.9">1.9x and up</option><option value="2.1">2.1x and up</option></select></div>
+<span id="ylH" hidden></span><div class="cards" id="tb" aria-live="polite"></div>
+<div id="moreWrap"></div>
+<p class="hint" id="srcNote" style="margin-top:12px"></p>
+<p class="hint" style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">Estimates, not guarantees: a 65% pick still misses about 1 in 3. Slips follow the rules: max 2 picks per game, 1 per player, 2 Tier C per slip, and no pick in more than 2 slips. Pick'em and sports betting aren't legal in every state and have age limits. Play only what you're fine losing. Help: 1-800-GAMBLER.</p>
+</div>
+</section>
+</div>
+
+<style>
+.vband{padding-block:32px 56px}
+.vband h2{font-size:clamp(44px,7vw,76px)}
+.vband .lede2{color:#c8ccec;max-width:42em;font-size:17px;margin:10px 0 0}
+.mult{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:22px}
+.mult div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mult b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:40px;line-height:1;color:var(--cyan)}
+.mult i{display:block;height:8px;border-radius:99px;background:var(--panel2);margin:10px 0 6px;overflow:hidden}
+.mult i::after{content:"";display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--blue),var(--lime))}
+.mult span{font-size:13px;color:var(--mute)}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.ex div{background:var(--panel);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.ex b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:clamp(36px,6vw,56px);line-height:1}
+.ex span{font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.steps li>b{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--pink));font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:30px}
+.steps h4{margin:0;font-size:17px}.steps p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:28px;margin-bottom:10px}
+.card ul{margin:0;padding-left:18px;color:#c8ccec}.card li{margin:6px 0}
+.sub{font-size:28px;margin-top:40px}
+</style>
+<div class="view" id="v-how" hidden>
+<section class="vband"><div class="wrap">
+<h2>How it works</h2>
+<p class="lede2">Every pick on the board has to beat its price. Here's what the numbers mean, how a pick gets in, and how slips are built.</p>
+
+<h3 class="sub">1. The multiplier tells you the hit rate you need</h3>
+<p class="lede2">Divide 1 by the multiplier. That's how often a pick has to hit just to break even.</p>
+<div class="mult" id="multGrid"></div>
+
+<h3 class="sub">2. Edge is our chance minus that break-even</h3>
+<p class="lede2">Example: VJ Edgecombe Over 3.5 assists at 1.58x.</p>
+<div class="ex"><div><span>Break-even (1 ÷ 1.58)</span><b>63%</b></div><div><span>Our estimate</span><b style="color:var(--good)">74%</b></div><div><span>Edge</span><b style="color:var(--cyan)">+10.7</b></div></div>
+<p class="lede2">A pick that hits 60% of the time but needs 63% is still a losing pick. A higher-paying pick isn't better unless the gap is bigger. Tap the <b style="color:var(--cyan)">i</b> next to any edge to see its full breakdown.</p>
+
+<h3 class="sub">3. Playing on PrizePicks or Sleeper</h3>
+<p class="lede2">Our lines come from Underdog. If you play somewhere else, pick your book in the Game plan, then check its lines against the edge board.</p>
+<div class="howto">
+<div class="hstep"><b>1</b><div><h4>Pick your book and play</h4><p>Choose PrizePicks, then Power or Flex and your slip size. That sets the break-even for every pick. A 6-pick Flex needs about 54% per pick.</p></div></div>
+<div class="hstep"><b>2</b><div><h4>Compare the lines</h4><p>Open the same player in your app. Same number as ours? Do nothing. Different number? Type it into the "PrizePicks line" box on that pick's row. On Sleeper, also type its multiplier.</p></div></div>
+<div class="hstep"><b>3</b><div><h4>The pick is re-scored</h4><p>We rerun the same process at your line. The edge, tier and slips update right away. If the edge drops below +3, the pick says "not usable" and drops out of your slips.</p></div></div>
+</div>
+<p class="lede2" style="margin-top:18px">Example: Quentin Grimes Over 17.5 points on a 6-pick PrizePicks Flex.</p>
+<div class="ex"><div><span>Break-even (6-pick Flex)</span><b>54%</b></div><div><span>Our estimate at 17.5</span><b style="color:var(--good)">62%</b></div><div><span>Edge</span><b style="color:var(--cyan)">+7.7</b></div></div>
+<p class="lede2">PrizePicks had him at 17.5, same as Underdog, so there was nothing to type. If PrizePicks had him at <b>18.5</b>, you'd type 18.5 and our estimate would drop to 59% (+4.7, Tier C). At <b>19.5</b> it's 55% (+1.0), so the pick says not usable and drops out of your slips.</p>
+<p class="lede2">A half point or a point matters. Always check before you lock a slip, especially for picks you pinned or added to My slip.</p>
+
+<h3 class="sub">4. Our process, in order</h3>
+<ol class="steps" id="steps"></ol>
+
+<div class="cols">
+<div class="card"><h3>The tiers</h3><ul><li><b style="color:var(--lime)">A</b>: edge of +7 or more. Build around these.</li><li><b style="color:#ededf0">B</b>: +5 to +7. Fine in any slip.</li><li><b>C</b>: +3 to +5. Filler only, at most 2 per slip.</li></ul></div>
+<div class="card"><h3>Rules from real losses</h3><ul><li>No rebound unders when either team is missing a big.</li><li>No guard unders when a star teammate is out.</li><li>No 3-pointer unders and no 0.5 lines.</li><li>Nothing paying under 1.4x.</li><li>Re-check the line right before you submit.</li></ul></div>
+<div class="card"><h3>Building slips</h3><ul><li>At most 2 picks per game and 1 per player.</li><li>5–6 pick Flex is the main play: one miss still pays.</li><li>8 picks is a long shot, so play it smaller.</li><li>Predictions turn Flex off: every pick must hit.</li></ul></div>
+</div>
+<p class="hint" style="margin-top:22px">Our chance blends these checks with the book's price, so estimates lean conservative. Even a 70% pick misses 3 times in 10; the edge shows up over many picks.</p>
+</div></section>
+</div>
+
+<style>
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:16px}
+.hstep{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hstep>b{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--blue);font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:20px}
+.hstep h4{margin:0 0 4px;font-size:16px}.hstep p{margin:0;color:#c8ccec;font-size:14px}
+.lines3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.lines3>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.lines3 span{font-size:13px;color:var(--mute)}
+.lines3 .ppcard{color:#d7dbf5;font-size:14px}.lines3 .ppcard b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:28px;margin-left:4px;color:#fff}
+.lines3 strong{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:30px;line-height:1}
+.lines3 em{font-style:normal;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:620px){.lines3{grid-template-columns:minmax(0,1fr)}}
+.rbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.rbig div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.rbig b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--lime);text-shadow:0 0 18px rgba(200,255,46,.35)}
+.rbig span{font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:560px){.rbig{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bars div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 92px;gap:12px;align-items:center}
+.bars span{font-size:14px}
+.bars i{height:14px;border-radius:99px;background:var(--panel2);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c,linear-gradient(90deg,var(--blue),var(--cyan)))}
+.bars b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:20px;text-align:right}
+@media(max-width:560px){.bars div{grid-template-columns:minmax(0,1fr) 84px}.bars i{grid-column:1/3;grid-row:2}}
+.recent td{font-size:14px}
+.hitc{font-weight:800}.hitc.y{color:var(--lime)}.hitc.n{color:var(--pink)}
+</style>
+<div class="view" id="v-results" hidden>
+<section class="vband"><div class="wrap">
+<h2>Track record</h2>
+<p class="lede2" id="rMeta">Loading results…</p>
+<div class="rbig" id="rBig"></div>
+<h3 class="sub">By tier</h3>
+<div class="bars" id="rTier"></div>
+<h3 class="sub">By pick type</h3>
+<div class="bars" id="rType"></div>
+<h3 class="sub">Recent picks</h3>
+<div class="scroll"><table class="stack recent"><thead><tr><th>Date</th><th>Pick</th><th>Tier</th><th>Result</th></tr></thead><tbody id="rRecent"></tbody></table></div>
+<p class="hint" style="margin-top:14px">Results are logged from settled slips. Small samples swing a lot, so judge a tier after 50+ picks, not one night.</p>
+</div></section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={altm:{},ptype:'Flex',size:5,dir:'Mixed',tier:'Edge picks',limit:60,my:[],pins:[],skip:new Set(),alt:{},pool:[],meta:null};
+try{const s=JSON.parse(localStorage.getItem('slipb')||'{}');if(s.size)S.size=s.size;if(s.dir)S.dir=s.dir;if(s.count)$('count').value=s.count;if(s.book&&[...$('book').options].some(o=>o.value===s.book))$('book').value=s.book;if(s.ptype)S.ptype=s.ptype;if(Array.isArray(s.my))S.my=s.my.map(String);if(Array.isArray(s.pins))S.pins=s.pins.map(String).slice(0,2);if(s.alt&&typeof s.alt==='object')S.alt=s.alt;if(s.altm&&typeof s.altm==='object')S.altm=s.altm}catch(e){}
+const save=()=>{try{localStorage.setItem('slipb',JSON.stringify({size:S.size,dir:S.dir,count:$('count').value,book:$('book').value,ptype:S.ptype,my:S.my,pins:S.pins,alt:S.alt,altm:S.altm}))}catch(e){}};
+const seg=(id,opts,key)=>{const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${S[key]==o}" data-v="${o}">${o}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(id,opts,key);save();if(key==='tier')drawPool();else if(key==='size'||key==='ptype')refreshBook();else build()}};
+seg('size',[3,4,5,6,8],'size');seg('ptype',['Power','Flex'],'ptype');seg('dir',['Mixed','Overs','Unders'],'dir');seg('tierF',['Edge picks','All','A','B','C','No edge'],'tier');
+const TEAMC={"BOS":["#007a33","#ba9653"],"MIA":["#98002e","#f9a01b"],"LAL":["#552583","#f9a01b"],"PHI":["#006bb6","#ed174c"],"MIN":["#0c2340","#236192"],"OKC":["#007ac1","#ef3b24"],"GSW":["#1d428a","#ffc72c"],"DEN":["#00285e","#fec524"],"WAS":["#002b5c","#e31837"],"POR":["#e03a3e","#000000"],"ATL":["#c8102e","#26282a"],"CHA":["#00778b","#1d1160"],"UTA":["#002b5c","#f9a01b"],"IND":["#fdbb30","#002d62"],"BKN":["#000000","#ffffff"],"NOP":["#0c2340","#85714d"],"ORL":["#0077c0","#c4ced4"],"TOR":["#ce1141","#000000"],"CHI":["#ce1141","#000000"],"DET":["#c8102e","#1d42ba"],"DAL":["#00538c","#002b5e"],"PHX":["#1d1160","#e56020"],"LAC":["#c8102e","#1d428a"],"MEM":["#5d76a9","#12173f"],"HOU":["#ce1141","#000000"],"SAC":["#5a2d81","#63727a"],"CLE":["#860038","#041e42"],"NYK":["#006bb6","#f58426"],"MIL":["#00471b","#eee1c6"],"SAS":["#8a8d8f","#000000"]};const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255};const avStyle=p=>{const c=TEAMC[p.team];if(!c)return '';let [a,b]=c;if(lum(b)<.12&&lum(a)<.12)b='#55555c';return `background:${a};border-color:${b};color:${lum(a)>.6?'#121214':'#fff'}`};
+const statName={PTS:'Pts',REB:'Reb',AST:'Ast','3PM':'3PM',PRA:'Pts+Reb+Ast',PR:'Pts+Reb',PA:'Pts+Ast',RA:'Reb+Ast',BLK:'Blocks'};
+const label=p=>`${p.player} ${p.dir==='O'?'O':'U'} ${p.uline??p.line} ${statName[p.stat]||p.stat}`;
+const lineTxt=p=>`<span class="ou ${p.dir}">${p.dir==='O'?'OVER':'UNDER'}</span>${p.uline??p.line} ${esc(statName[p.stat]||p.stat)}${p.uline!=null?` <small style="color:var(--mute)">(UD ${p.line})</small>`:''}`;
+const tierOf=p=>(p.rule||p.brule)?'R':p.edge>=.07?'A':p.edge>=.05?'B':p.edge>=.03?'C':'N';const tierName={A:'A',B:'B',C:'C',N:'No edge',R:'Rule'};const isEdge=p=>['A','B','C'].includes(p.tier);
+const PP_POWER={2:3,3:5,4:10,5:20,6:37.5};const PP_FLEX={3:[2.25,1.25],4:[5,1.5],5:[10,2,.4],6:[25,2,.4]};
+const isPP=()=>$('book').value==='PrizePicks';const isSL=()=>$('book').value==='Sleeper';
+const ppSize=()=>Math.min(6,Math.max(2,S.size));
+const ppMode=()=>S.ptype==='Flex'&&ppSize()>=3?'Flex':'Power';
+const binom=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const ppEV=(q,n,mode)=>mode==='Power'?Math.pow(q,n)*PP_POWER[n]:PP_FLEX[n].reduce((a,m,k)=>a+binom(n,k)*Math.pow(q,n-k)*Math.pow(1-q,k)*m,0);
+const ppNeed=()=>{const n=ppSize(),mode=ppMode();let lo=.3,hi=.95;for(let i=0;i<40;i++){const mid=(lo+hi)/2;ppEV(mid,n,mode)<1?lo=mid:hi=mid}return (lo+hi)/2};
+const smo=(h,n)=>(h+1)/(n+2);
+const modelAt=(p,line)=>{const d=S.meta&&S.meta.dist&&S.meta.dist[p.id];if(!d)return null;const hit=v=>p.dir==='O'?v>line:v<line;const c=a=>[(a||[]).filter(hit).length,(a||[]).length];const comps=[];let x=c(d.pm);comps.push([.3,smo(...x)]);x=c(d.sm);comps.push([.25,smo(...x)]);x=c(d.df);if(x[1])comps.push([.15,smo(...x)]);x=c(d.wo);if(x[1])comps.push([.15,smo(...x)]);if(d.sn>=4)comps.push([.15,smo(p.dir==='O'?d.so:d.sn-d.so,d.sn)]);const w=comps.reduce((a,b)=>a+b[0],0);return comps.reduce((a,b)=>a+b[0]*b[1],0)/w};
+const rescore=p=>{if(p.mult0==null)p.mult0=p.mult;p.mult=p.mult0;p.p=p.p0;p.uline=null;p.brule='';const pp=isPP(),sl=isSL();let L=p.line;p.rule=p.rule0||'';if((pp||sl)&&/^(pays under|long shot)/.test(p.rule))p.rule='';
+if(sl){const m=S.altm[p.id];if(m!=null&&m!==''&&!isNaN(+m)&&+m>1)p.mult=+m}
+const a=S.alt[p.id];if(a!=null&&a!==''&&!isNaN(+a)&&+a>0)L=+a;
+p.need=pp?S.need:1/p.mult;
+if(L!==p.line){p.uline=L;if(/^(0\.5 line|line under 2)/.test(p.rule))p.rule='';if(!p.rule){if(L===0.5)p.rule='0.5 line';else if(L<2&&p.stat!=='3PM'&&p.stat!=='BLK')p.rule='line under 2'}const m0=p.pm0!=null?p.pm0:modelAt(p,p.line),m1=modelAt(p,L);if(m0!=null&&m1!=null)p.p=Math.min(.97,Math.max(.03,p.p0+.7*(m1-m0)));else{const better=p.dir==='O'?L<p.line:L>p.line;if(!better&&Math.abs(L-p.line)>.5)p.brule='line too far from ours to re-score'}}
+if(sl&&!p.rule&&!p.brule){if(p.mult<1.4)p.brule='pays under 1.4x';else if(p.mult>3)p.brule='long shot (pays over 3x)'}
+p.edge=p.p-p.need;p.tier=tierOf(p)};
+const refreshBook=()=>{S.need=isPP()?ppNeed():null;$('ptWrap').hidden=!isPP();S.pool.forEach(rescore);S.pool.sort((a,b)=>(isEdge(b)-isEdge(a))||b.edge-a.edge);drawPool();build();drawMine()};
+const usable=p=>true;
+const altState=p=>{const tm=isSL()&&S.altm[p.id]!=null&&S.altm[p.id]!=='';if(p.uline==null&&!tm)return '';const d=p.edge-p.edge0;return `<span class="${isEdge(p)?'ok':'no'}">${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)} at ${p.uline??p.line}${tm?' / '+p.mult.toFixed(2)+'x':''}${isEdge(p)?'':' · not usable'}</span>`};
+const locked=p=>S.starts&&S.starts[p.game]!=null&&Date.now()>=S.starts[p.game];
+function drawLocks(){const g=Object.entries(S.starts||{}).sort((a,b)=>a[1]-b[1]);if(!g.length){$('locks').innerHTML='';return}const now=Date.now();$('locks').innerHTML=g.map(([k,t])=>{const m=Math.round((t-now)/60000);const done=m<=0;const txt=done?'Locked':m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;const at=new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});return `<span class="lockc ${done?'done':m<=30?'soon':''}">${esc(k)} · ${at}<b>${done?'Locked':'Locks in '+txt}</b></span>`}).join('')}
+let lastLockSig='';setInterval(()=>{drawLocks();const sig=S.pool.filter(locked).length+'';if(sig!==lastLockSig){lastLockSig=sig;drawPool();build()}},30000);
+function drawPool(){const q=$('q').value.trim().toLowerCase(),fg=$('fGame').value,fs=$('fStat').value,fd=$('fSide').value,fm=+$('fMult').value||0;const max=Math.max(.01,...S.pool.map(p=>p.edge));const all=S.pool.filter(p=>(S.tier==='All'||(S.tier==='Edge picks'?isEdge(p):S.tier==='No edge'?(p.tier==='N'||p.tier==='R'):p.tier===S.tier))&&(!q||p.player.toLowerCase().includes(q))&&(!fg||p.game===fg)&&(!fs||p.stat===fs)&&(!fd||p.dir===fd)&&p.mult>=fm);const rows=all.slice(0,S.limit);$('moreWrap').innerHTML=all.length>rows.length?`<button type="button" class="more" id="more">Show more (${all.length-rows.length} left)</button>`:`<p class="hint" style="text-align:center;margin-top:10px">${all.length} props shown</p>`;$('tb').innerHTML=rows.map(p=>{const ini=p.player.split(' ').filter(w=>!/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).map(w=>w[0]).slice(0,2).join('');const ov=p.dir==='O';const ms=isPP()?'':p.mult.toFixed(2)+'x';const yl=isPP()?'PrizePicks line':isSL()?'Sleeper line':'Your line';
+return `<div class="pc ${locked(p)?'lkd':''} ${p.tier==='A'?'isA':''}"><div class="top"><span class="tg t${p.tier}" title="${esc(p.rule||p.brule||'')}">${p.tier==='N'?'NO EDGE':p.tier==='R'?'RULE':'TIER '+p.tier}</span><button type="button" class="info" data-info="${esc(p.id)}" aria-label="Edge breakdown for ${esc(label(p))}">i</button></div>
+<div class="who"><div class="av" aria-hidden="true" style="${avStyle(p)}">${esc(ini)}</div>${p.team?`<div class="tp">${esc(p.team)}${p.pos?' · '+esc(p.pos):''}${p.team&&!p.st?' · Bench':''}</div>`:''}<div class="gm">${esc(p.game)} · ${esc(p.time)}</div><div class="nm">${esc(p.player)}</div>${p.status||locked(p)||(p.prev!=null&&p.prev!==p.line)?`<div>${p.status?`<span class="chip st">${esc(p.status)}</span> `:''}${locked(p)?'<span class="chip lk">Locked</span> ':''}${p.prev!=null&&p.prev!==p.line?`<span class="chip mv">Moved from ${esc(p.prev)}</span>`:''}</div>`:''}<div class="ln"><b>${p.uline??p.line}</b><span>${esc(statName[p.stat]||p.stat)}</span>${p.uline!=null?`<small>(UD ${p.line})</small>`:''}</div></div>
+${p.note||p.rule||p.brule?`<div class="msgs">${p.note?`<div class="warn">${esc(p.note)}</div>`:''}${p.rule?`<div class="warn">Rule: ${esc(p.rule)}</div>`:''}${p.brule?`<div class="warn">${esc(p.brule)}</div>`:''}</div>`:''}
+<div class="stats"><div><b>${Math.round(p.p*100)}%</b>Our chance</div><div><b>${Math.round(p.need*100)}%</b>Need</div><div><b class="${isEdge(p)?'pos':'neg'}">${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)}</b>Edge</div></div>
+<div class="sides" aria-label="Our side: ${ov?'More':'Less'}"><span class="${ov?'':'on'}">↓ Less${!ov&&ms?` <small>${ms}</small>`:''}</span><span class="${ov?'on':''}">↑ More${ov&&ms?` <small>${ms}</small>`:''}</span></div>
+<div class="ctrl"><input class="alt" inputmode="decimal" aria-label="${yl} for ${esc(label(p))}" data-id="${esc(p.id)}" value="${esc(S.alt[p.id]??'')}" placeholder="${p.line}" title="${yl}">${isSL()?`<input class="alt altm" inputmode="decimal" aria-label="Sleeper multiplier for ${esc(label(p))}" data-id="${esc(p.id)}" value="${esc(S.altm[p.id]??'')}" placeholder="${p.mult0.toFixed(2)}x" title="Sleeper multiplier">`:''}<span class="sp"></span><button type="button" class="addb" data-add="${esc(p.id)}" aria-pressed="${S.my.includes(p.id)}" aria-label="Add ${esc(label(p))} to My slip">${S.my.includes(p.id)?'Added':'Add'}</button><button type="button" class="pinb" data-pin="${esc(p.id)}" aria-pressed="${S.pins.includes(p.id)}" aria-label="Pin ${esc(label(p))}">${S.pins.includes(p.id)?'Pinned':'Pin'}</button><label><input type="checkbox" class="lock" data-id="${esc(p.id)}" ${S.skip.has(p.id)?'checked':''}>Skip</label><span class="as" id="as-${esc(p.id)}">${altState(p)}</span></div></div>`}).join('')||'<div class="empty">No picks match.</div>'}
+$('tb').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('alt')){if(t.classList.contains('altm'))S.altm[t.dataset.id]=t.value;else S.alt[t.dataset.id]=t.value;const p=S.pool.find(x=>x.id===t.dataset.id);if(p)rescore(p);const s=document.getElementById('as-'+t.dataset.id);if(s&&p)s.innerHTML=altState(p);save();build();drawMine()}});
+$('tb').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('lock')){t.checked?S.skip.add(t.dataset.id):S.skip.delete(t.dataset.id);build()}});
+$('q').addEventListener('input',()=>{S.limit=60;drawPool()});for(const id of ['fGame','fStat','fSide','fMult'])$(id).addEventListener('change',()=>{S.limit=60;drawPool()});document.addEventListener('click',e=>{if(e.target.id==='more'){S.limit+=60;drawPool();return}const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;if(!S.my.includes(id)&&S.my.length>=(isPP()?6:8)){a.textContent='Slip full';return}S.my=S.my.includes(id)?S.my.filter(x=>x!==id):[...S.my,id];save();drawPool();drawMine();return}const pn=e.target.closest('[data-pin]');if(pn){const id=pn.dataset.pin;if(S.pins.includes(id))S.pins=S.pins.filter(x=>x!==id);else{if(S.pins.length>=2)S.pins.shift();S.pins.push(id)}save();drawPool();build();return}const r=e.target.closest('[data-rm]');if(r){S.my=S.my.filter(x=>x!==r.dataset.rm);save();drawPool();drawMine();return}if(e.target.id==='myClear'){S.my=[];save();drawPool();drawMine();return}if(e.target.id==='myCopy'){const sl=S.my.map(id=>S.pool.find(p=>p.id===id)).filter(Boolean);navigator.clipboard?.writeText(sl.map(label).join('\n')).then(()=>{e.target.textContent='Copied'},()=>{e.target.textContent='Copy not allowed here'})}});
+const FLEX={3:[3.25,1.09],4:[6,1.4],5:[10,2.5],6:[25,2.6,.25],7:[40,2.75,.5],8:[80,3,1]};
+const missDist=ps=>{let d=[1];for(const q of ps){const nd=new Array(d.length+1).fill(0);d.forEach((v,k)=>{nd[k]+=v*q;nd[k+1]+=v*(1-q)});d=nd}return d};
+const slipPay=sl=>{const n=sl.length;if(isPP()){const m=ppMode();return m==='Power'||n<3?PP_POWER[n]||0:(PP_FLEX[n]||[0])[0]}return sl.reduce((a,p)=>a*p.mult,1)};
+function flexBox(sl){const n=sl.length;if(isSL())return '';if(isPP()){if(ppMode()!=='Flex'||!PP_FLEX[n])return '';const t=PP_FLEX[n];const d=missDist(sl.map(p=>p.p));const rows=t.map((m,k)=>[k===0?'All hit':k===1?'1 miss':'2 misses',d[k]||0,m]);const cash=rows.reduce((a,r)=>a+r[1],0);const ev=rows.reduce((a,r)=>a+r[1]*r[2],0);return `<div class="flex"><div class="cash"><span>PrizePicks Flex: chance to cash anything</span><b>${(cash*100).toFixed(0)}%</b></div><table>${rows.map(r=>`<tr><td>${r[0]}: ${(r[1]*100).toFixed(1)}%</td><td>${r[2]}x</td></tr>`).join('')}</table><div style="margin-top:6px">Avg return per $1: <b style="color:${ev>=1?'var(--good)':'var(--pink)'}">$${ev.toFixed(2)}</b>. PrizePicks' standard Flex payouts.</div></div>`}const t=FLEX[n];if(!t)return '';const d=missDist(sl.map(p=>p.p));const rows=t.map((m,k)=>[k===0?'All hit':k===1?'1 miss':'2 misses',d[k]||0,m]);const cash=rows.reduce((a,r)=>a+r[1],0);const ev=rows.reduce((a,r)=>a+r[1]*r[2],0);return `<div class="flex"><div class="cash"><span>Flex: chance to cash anything</span><b>${(cash*100).toFixed(0)}%</b></div><table>${rows.map(r=>`<tr><td>${r[0]}: ${(r[1]*100).toFixed(1)}%</td><td>${r[2]}x</td></tr>`).join('')}</table><div style="margin-top:6px">Avg return per $1: <b style="color:${ev>=1?'var(--good)':'var(--pink)'}">$${ev.toFixed(2)}</b>. Underdog's base Flex table, for standard Fantasy picks (player search). Underdog scales it a little by each pick's own multiplier, and lobby Predictions turn Flex off.</div></div>`}
+function drawMine(){const el=$('mySlip');if(!el)return;const sl=S.my.map(id=>S.pool.find(p=>p.id===id)).filter(Boolean);if(!sl.length){el.innerHTML='<div class="empty">No picks yet. Tap Add on any prop in the edge board below.</div>';return}
+const w=[];const g={},pl={};sl.forEach(p=>{g[p.game]=(g[p.game]||0)+1;pl[p.player]=(pl[p.player]||0)+1});for(const[k,v]of Object.entries(g))if(v>=3)w.push(`${v} picks from ${k}. We cap it at 2 per game, since one blowout or injury can sink them together.`);for(const[k,v]of Object.entries(pl))if(v>=2)w.push(`Two picks on ${k}. If he gets hurt or sits early, both miss.`);sl.forEach(p=>{if(locked(p))w.push(`${label(p)}: that game has started, so it can't be played.`);else if(p.rule||p.brule)w.push(`${label(p)}: ${p.rule?'breaks a rule ('+p.rule+')':p.brule}.`);else if(p.edge<0)w.push(`${label(p)}: this pick needs ${Math.round(p.need*100)}% but we estimate ${Math.round(p.p*100)}%.`);else if(!isEdge(p))w.push(`${label(p)}: only ${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)} edge, below our +3 cutoff.`)});if(isPP()&&sl.length>6)w.push('PrizePicks allows 6 picks at most.');if(isPP()&&sl.length<2)w.push('PrizePicks needs at least 2 picks.');
+const all=sl.reduce((a,p)=>a*p.p,1),pay=slipPay(sl),avg=sl.reduce((a,p)=>a+p.edge,0)/sl.length;
+el.innerHTML=`<article class="ticket"><div class="thead"><h3>My slip</h3><span>${sl.length} pick${sl.length>1?'s':''}</span></div><ul>${sl.map(p=>`<li><b>${esc(p.player)}</b><small>${lineTxt(p)} · ${esc(p.game)} ${esc(p.time)}${isPP()?'':' · '+p.mult.toFixed(2)+'x'}</small><span class="ed"><em style="color:${isEdge(p)?'var(--good)':'var(--pink)'}">${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)}</em><button type="button" class="info" data-info="${esc(p.id)}" aria-label="Edge breakdown for ${esc(label(p))}">i</button><button type="button" class="rmv" data-rm="${esc(p.id)}" aria-label="Remove ${esc(label(p))}">×</button></span></li>`).join('')}</ul>${w.map(x=>`<div class="mwarn">${esc(x)}</div>`).join('')}<div class="tear"></div><div class="tstats"><div><strong>${(all*100).toFixed(1)}%</strong>All hit</div><div><strong>${pay?pay.toFixed(1)+'x':'–'}</strong>${isPP()?ppMode()+' payout':'Max payout'}</div><div><strong>${avg>=0?'+':''}${(avg*100).toFixed(1)}</strong>Avg edge</div></div>${flexBox(sl)}<div style="display:flex;gap:10px;margin:0 18px 18px"><button type="button" class="copy" id="myCopy" style="margin:0;flex:1">Copy slip</button><button type="button" class="copy" id="myClear" style="margin:0;flex:0 0 auto;width:auto;padding:0 16px;border-color:var(--line)">Clear</button></div></article>`}
+function build(){const n=+$('count').value,size=isPP()?ppSize():S.size;const cand=S.pool.filter(p=>isEdge(p)&&!locked(p)&&!S.skip.has(p.id)&&usable(p)&&(S.dir==='Mixed'||(S.dir==='Overs')===(p.dir==='O'))).sort((a,b)=>b.edge-a.edge);const used={};const slips=[];
+const pinned=S.pins.map(id=>S.pool.find(p=>p.id===id)).filter(p=>p&&!locked(p));for(let s=0;s<n;s++){const pick=[],games={},players=new Set();let c=0;for(const p of pinned){if(pick.length>=size||players.has(p.player)||(games[p.game]||0)>=2)continue;pick.push(p);players.add(p.player);games[p.game]=(games[p.game]||0)+1;if(p.tier==='C')c++}const order=[...cand].sort((a,b)=>((used[a.id]||0)-(used[b.id]||0))||b.edge-a.edge);
+for(const p of order){if(pick.length>=size)break;if(pick.includes(p))continue;if((used[p.id]||0)>=2)continue;if(players.has(p.player))continue;if((games[p.game]||0)>=2)continue;if(p.tier==='C'&&c>=2)continue;pick.push(p);players.add(p.player);games[p.game]=(games[p.game]||0)+1;if(p.tier==='C')c++}
+if(pick.length<Math.min(size,2))break;pick.forEach(p=>{if(!S.pins.includes(p.id))used[p.id]=(used[p.id]||0)+1});slips.push(pick)}
+$('ylH').textContent=isPP()?'PrizePicks line':isSL()?'Sleeper line / mult':'Your line';$('bookNote').textContent=isPP()?`PrizePicks ${ppSize()}-pick ${ppMode()}: each pick needs about ${Math.round(S.need*100)}% to break even. Lines start at Underdog's; type the PrizePicks line in the edge board and the pick is re-scored. Standard lines only (no Goblins or Demons).${S.size>6?' PrizePicks tops out at 6 picks.':''}`:(isSL()?'Sleeper: lines and multipliers start at Underdog\'s. Type the Sleeper line and multiplier in the edge board and the pick is re-scored (break-even = 1 ÷ multiplier).':'Lines and multipliers are from Underdog. Add picks from the player search to keep Flex on.');
+if(!S.pool.length){$('slips').innerHTML='<div class="empty">No pool loaded yet. Slips appear here once tonight\'s picks are in.</div>';return}
+if(!slips.length){$('slips').innerHTML='<div class="empty">Not enough picks for that setup. Try Mixed, a smaller slip or fewer slips.</div>';return}
+$('slips').innerHTML=slips.map((sl,i)=>{const all=sl.reduce((a,p)=>a*p.p,1),pay=slipPay(sl),short=sl.length<size;return `<article class="ticket"><div class="thead"><h3>Slip ${i+1}</h3><span>${sl.length} picks${short?' · short':''}</span></div><ul>${sl.map(p=>`<li><b>${esc(p.player)}${S.pins.includes(p.id)?'<span class="pinned">PINNED</span>':''}</b><small>${lineTxt(p)} · ${esc(p.game)} ${esc(p.time)}${isPP()?'':' · '+p.mult.toFixed(2)+'x'}</small><span class="ed"><em>${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)}</em><button type="button" class="info" data-info="${esc(p.id)}" aria-label="Edge breakdown for ${esc(label(p))}">i</button></span></li>`).join('')}</ul><div class="tear"></div><div class="tstats"><div><strong>${(all*100).toFixed(1)}%</strong>All hit</div><div><strong>${pay?pay.toFixed(1)+'x':'–'}</strong>${isPP()?ppMode()+' payout':'Max payout'}</div><div><strong>${(()=>{const v=sl.reduce((a,p)=>a+p.edge,0)/sl.length*100;return (v>=0?'+':'')+v.toFixed(1)})()}</strong>Avg edge</div></div>${flexBox(sl)}<button type="button" class="copy" data-i="${i}">Copy slip</button></article>`}).join('');
+$('slips').onclick=async e=>{const b=e.target.closest('.copy');if(!b)return;const sl=slips[+b.dataset.i];try{await navigator.clipboard.writeText(sl.map(label).join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy not allowed here'}}}
+$('ctl').addEventListener('submit',e=>{e.preventDefault();save();build();$('slips').scrollIntoView({behavior:'smooth',block:'start'})});
+$('count').addEventListener('change',()=>{save();build()});$('book').addEventListener('change',()=>{save();refreshBook()});
+const rate=s=>{const m=/^(\d+)\/(\d+)$/.exec(String(s||''));return m&&+m[2]>0?{h:+m[1],n:+m[2],r:+m[1]/+m[2]}:null};
+const cls=r=>r>=.65?'g':r>=.55?'m':'r';
+let lastFocus=null;
+function openInfo(id){const p=S.pool.find(x=>x.id===id);if(!p)return;const d=(S.meta&&S.meta.details&&S.meta.details[id])||{};const need=p.need;const over=p.dir==='O';const f=[];
+if(d.proj!=null){const diff=over?(d.proj-p.line)/p.line:(p.line-d.proj)/p.line;f.push(`<div><span>Projection</span><b class="${diff>=.15?'g':diff>=.05?'m':'r'}">${esc(d.proj)}</b><small>Our projected ${esc(statName[p.stat]||p.stat)} at tonight's minutes vs the ${p.line} line (${diff>=0?'+':''}${Math.round(diff*100)}% ${over?'over':'under'})</small></div>`)}
+if(d.min!=null)f.push(`<div><span>Minutes</span><b class="${over?(d.min>=d.l10min?'g':'m'):(d.min<=d.l10min-2?'g':'m')}">${esc(d.min)}</b><small>Projected tonight vs ${esc(d.l10min)} a game over the last 10${!over&&d.min<=d.l10min-2?' (minutes cut, which helps an under)':''}</small></div>`);
+const row=(t,s,txt)=>{const r=rate(s);if(r)f.push(`<div><span>${t}</span><b class="${cls(r.r)}">${r.h}/${r.n}</b><small>${txt} (${Math.round(r.r*100)}%)</small></div>`)};
+if(d.l10!=null)row('Last 10 games',String(d.l10).includes('/')?d.l10:`${d.l10}/10`,`Times he went ${over?'over':'under'} ${p.line}`);
+row('Games at similar minutes',d.mb,`Recent games within 4 minutes of tonight's projection`);
+row('Vs similar defenses',d.def,`Games against teams ranked close to tonight's opponent in this stat`);
+row('Similar players vs this team',d.vs,`How players like him did against tonight's opponent`);
+row('Without injured teammates',d.wo,`Games without tonight's key absences`);
+if(d.usg)f.push(`<div><span>Usage</span><b class="g">Up</b><small>His usage rises when tonight's injured teammates sit</small></div>`);
+$('sheet').innerHTML=`<div class="shead"><div><h3 id="sTitle">${esc(p.player)}</h3><p>${over?'Over':'Under'} ${p.uline??p.line} ${esc(statName[p.stat]||p.stat)} · ${esc(p.game)} ${esc(p.time)} · ${isPP()?'PrizePicks '+ppSize()+'-pick '+ppMode():(isSL()?'Sleeper ':'')+p.mult.toFixed(2)+'x'} · ${tierName[p.tier]==='No edge'||p.tier==='R'?tierName[p.tier]:'Tier '+p.tier}</p></div><button type="button" class="x" id="sClose" aria-label="Close">×</button></div><div class="sbody">
+<div class="big3"><div>Our chance<b class="g">${Math.round(p.p*100)}%</b></div><div>Break-even<b>${Math.round(need*100)}%</b></div><div>Edge<b class="${isEdge(p)?'m':'r'}">${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)}</b></div></div>
+<div><div class="track"><i style="width:${(p.p*100).toFixed(1)}%"></i><s style="left:calc(${(need*100).toFixed(1)}% - 1px)"></s></div><div class="tlab"><span>0%</span><span>White line = break-even ${Math.round(need*100)}%</span><span>100%</span></div></div>
+<p class="why">${isPP()?`On a PrizePicks ${ppSize()}-pick ${ppMode()} Play, each pick has to hit about ${Math.round(need*100)}% of the time for the slip to break even.`:`At ${p.mult.toFixed(2)}x, this pick has to hit ${Math.round(need*100)}% of the time just to break even (1 ÷ ${p.mult.toFixed(2)}).`} We estimate ${Math.round(p.p*100)}%, so the edge is ${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)} points.</p>
+${p.uline!=null&&f.length?`<p class="hint">The checks below are at Underdog's line of ${p.line}. Our chance above is re-scored at your line of ${p.uline}.</p>`:''}${f.length?`<div class="fac">${f.join('')}</div>`:'<p class="why">Detailed checks aren\'t available for this pick.</p>'}
+${p.rule||p.brule?`<p class="why" style="color:var(--bad)">${p.rule?'Breaks a rule: '+esc(p.rule):esc(p.brule)}. We don't use it in slips.</p>`:''}${!p.rule&&!p.brule&&!isEdge(p)?`<p class="why" style="color:var(--bad)">Not enough edge: we need at least +3 to use it in slips.</p>`:''}${p.note?`<p class="why" style="color:var(--bad)">${esc(p.note)}</p>`:''}
+<p class="hint">Our chance blends these checks with Underdog's market price, so it leans conservative. Colors: lime is strong, cyan is fair, pink is weak.</p></div>`;
+lastFocus=document.activeElement;$('scrim').classList.add('on');$('sClose').focus();$('sClose').onclick=closeInfo}
+function closeInfo(){$('scrim').classList.remove('on');if(lastFocus)lastFocus.focus()}
+$('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeInfo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim').classList.contains('on'))closeInfo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b)openInfo(b.dataset.info)});
+function load(doc){const d=doc||{};S.meta=d;S.pool=(d.picks||[]).map((p,i)=>({id:String(p.id??i),player:String(p.player),dir:p.dir==='U'?'U':'O',line:+p.line,stat:String(p.stat),game:String(p.game),time:String(p.time||''),mult:+p.mult,p:+p.p,edge:+p.p-1/+p.mult,note:p.note?String(p.note):'',status:p.status?String(p.status):'',prev:p.prev!=null?+p.prev:null,rule0:p.rule?String(p.rule):'',team:p.team?String(p.team):'',pos:p.pos?String(p.pos):'',st:p.st?1:0,rule:'',pm0:p.pm!=null?+p.pm:null})).filter(p=>p.player&&p.mult>0);S.need=isPP()?ppNeed():null;$('ptWrap').hidden=!isPP();S.pool.forEach(p=>{p.p0=p.p;p.edge0=p.edge;rescore(p)});S.pool.sort((a,b)=>(isEdge(b)-isEdge(a))||b.edge-a.edge);{const gs=[...new Set(S.pool.map(p=>p.game))];const cur=$('fGame').value;$('fGame').innerHTML='<option value="">All games</option>'+gs.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('')}
+const top=S.pool.filter(isEdge).sort((a,b)=>b.edge-a.edge)[0];
+$('bPicks').textContent=S.pool.filter(isEdge).length+(S.pool.length?` / ${S.pool.length}`:'');$('bGames').textContent=new Set(S.pool.map(p=>p.game)).size||'0';$('bEdge').textContent=top?'+'+(top.edge*100).toFixed(1):'–';$('bTop').textContent=top?top.player+' '+(top.dir==='O'?'O':'U')+' '+top.line+' '+(statName[top.stat]||top.stat):'–';
+$('poolMeta').textContent=S.pool.length?`${d.date||'Tonight'}${d.updated?' · lines & injuries checked '+d.updated:''}`:'No pool published yet';S.starts={};for(const[k,v]of Object.entries(d.starts||{})){const t=Date.parse(String(v));if(!isNaN(t))S.starts[k]=t}drawLocks();$('srcNote').textContent=d.source?String(d.source):'';drawPool();build();drawMine()}
+const timer=setTimeout(()=>{if(!S.meta)$('poolMeta').textContent="Couldn't load the pool. Try reopening the page."},10000);
+const getFile=async n=>{try{const r=await fetch(n,{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+(async()=>{let live=false;const f=getFile('pool.json').then(d=>{if(d&&!live){clearTimeout(timer);load(d)}});let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+if(!db){await f;if(!S.meta){clearTimeout(timer);load(null);$('poolMeta').textContent="Tonight's pool isn't posted yet"}return}
+db.doc('pool/current').onSnapshot(snap=>{if(snap.exists){live=true;clearTimeout(timer);load(snap.data())}else f.then(()=>{if(!S.meta){clearTimeout(timer);load(null)}})},err=>{f.then(()=>{if(!S.meta){clearTimeout(timer);$('poolMeta').textContent="Couldn't load the pool";load(null)}})})})();
+drawPool();build();
+const fmtNews=t=>{const d=new Date(String(t));return isNaN(d)?'':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+const route=()=>{const h=(location.hash||'#build').slice(1);const tab=['build','how','results'].includes(h)?h:'build';for(const v of ['build','how','results'])$('v-'+v).hidden=v!==tab;document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'))};
+addEventListener('hashchange',route);route();
+const mults=[1.3,1.5,1.58,1.8,2.0,2.5];$('multGrid').innerHTML=mults.map(m=>`<div><b>${m.toFixed(2)}x</b><i style="--w:${(100/m).toFixed(0)}%"></i><span>Needs ${Math.round(100/m)}% to break even</span></div>`).join('');
+const steps=[['Minutes','Projected minutes tonight vs the last 10 games.'],['Injuries','Who is out, and how each player did in games without them.'],['Usage','Does his share of the offense rise or fall with those players out?'],['Last 10 at similar minutes','Hit rate in recent games where he played about tonight\'s minutes.'],['Opponent defense','How he did against teams that defend this stat like tonight\'s opponent.'],['Similar players vs this team','How players like him have done against this exact opponent.'],['Price check','Our chance vs the break-even. Only picks that beat it by 3+ points make the board.']];
+$('steps').innerHTML=steps.map((s,i)=>`<li><b>${i+1}</b><div><h4>${s[0]}</h4><p>${s[1]}</p></div></li>`).join('');
+function drawNews(d){const items=(d&&Array.isArray(d.items)?d.items:[]).slice(0,30);if(!items.length){$('tk').innerHTML='<span>No news posted yet.</span>';return}S.news=items;S.newsSrc=d.source||'';const h=items.map((n,i)=>`<button type="button" data-news="${i}">${n.t?`<b>${esc(fmtNews(n.t))}</b>`:''}${esc(n.text)}</button>`).join('');$('tk').innerHTML=h+h}
+function openNews(i){const it=S.news||[];$('sheet').innerHTML=`<div class="shead"><div><h3 id="sTitle">News</h3><p>${S.newsSrc?'From '+esc(S.newsSrc)+' · ':''}newest first</p></div><button type="button" class="x" id="sClose" aria-label="Close">×</button></div><div class="sbody"><div class="nlist">${it.map((n,k)=>`<div class="${k===i?'cur':''}"><b>${esc(fmtNews(n.t))}</b>${esc(n.text)}</div>`).join('')}</div><p class="hint">See every post on <a href="https://x.com/UnderdogNBA" style="color:var(--cyan)">Underdog NBA on X</a>.</p></div>`;lastFocus=document.activeElement;$('scrim').classList.add('on');$('sClose').focus();$('sClose').onclick=closeInfo}
+$('tk').addEventListener('click',e=>{const b=e.target.closest('[data-news]');if(b)openNews(+b.dataset.news)});
+let tkX=0,tkHold=false,tkLast=0;const tkEl=$('tk');
+for(const[e,v]of[['mouseenter',true],['mouseleave',false],['focusin',true],['focusout',false],['touchstart',true],['touchend',false]])tkEl.addEventListener(e,()=>{tkHold=v},{passive:true});
+const tkStep=t=>{const dt=tkLast?Math.min(64,t-tkLast):16;tkLast=t;const half=tkEl.scrollWidth/2;if(!tkHold&&half>0){tkX-=dt*0.05;if(-tkX>=half)tkX+=half;tkEl.style.transform=`translateX(${tkX}px)`}requestAnimationFrame(tkStep)};requestAnimationFrame(tkStep);
+const pct=(h,n)=>n?Math.round(h/n*100):0;
+function drawResults(d){if(!d){$('rMeta').textContent='No results logged yet.';$('rBig').innerHTML='';$('rTier').innerHTML='';$('rType').innerHTML='';$('rRecent').innerHTML='';return}
+const o=d.overall||{h:0,n:0};$('rMeta').textContent=`${d.since?'Since '+d.since:''}${d.updated?' · updated '+d.updated:''}`;
+$('rBig').innerHTML=`<div><span>Picks hit</span><b>${pct(o.h,o.n)}%</b><span>${o.h} of ${o.n}</span></div><div><span>Best category</span><b style="color:var(--cyan);font-size:clamp(28px,4vw,40px)">${esc(d.best||'–')}</b></div><div><span>Slips cashed</span><b style="color:var(--pink)">${esc(d.slips||'–')}</b></div>`;
+const bar=(arr,el)=>{$(el).innerHTML=(arr||[]).map(r=>{const p=pct(+r.h,+r.n);return `<div><span>${esc(r.label)}</span><i style="--w:${p}%;${p>=60?'':'--c:var(--pink)'}"></i><b>${p}% <small style="font-size:13px;color:var(--mute)">${+r.h}/${+r.n}</small></b></div>`}).join('')||'<p class="hint">Not enough data yet.</p>'};
+bar(d.tiers,'rTier');bar(d.types,'rType');
+$('rRecent').innerHTML=(d.recent||[]).slice(0,40).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.pick)}</td><td>${esc(r.tier||'–')}</td><td class="hitc ${r.hit?'y':'n'}">${r.hit?'Hit':'Miss'}${r.actual!=null?' ('+esc(r.actual)+')':''}</td></tr>`).join('')||'<tr><td colspan="4">No picks logged yet.</td></tr>'}
+drawNews(null);drawResults(null);(async()=>{let nLive=false,rLive=false;getFile('news.json').then(d=>{if(d&&!nLive)drawNews(d)});getFile('results.json').then(d=>{if(d&&!rLive)drawResults(d)});let db=null;try{db=await window.claude?.use?.('db')}catch(e){}if(!db)return;
+db.doc('news/feed').onSnapshot(s=>{if(s.exists){nLive=true;drawNews(s.data())}},()=>{});
+db.doc('results/summary').onSnapshot(s=>{if(s.exists){rLive=true;drawResults(s.data())}},()=>{})})();
+}
+</script>
+<style id="calm">
+body *:not(svg):not(path){font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-style:normal!important}
+h1,h2,h3{text-transform:none!important;letter-spacing:-.02em!important;font-weight:800!important}
+*{text-shadow:none!important}
+.arena{background:var(--bg)!important;border-bottom:1px solid var(--line)}
+.arena svg.court,.stripes{display:none}
+.arena h1{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff;font-size:clamp(40px,6vw,64px)!important}
+.arena h1::after{content:"";display:block;width:56px;height:5px;border-radius:3px;background:var(--red);margin-top:10px}
+.kicker{color:var(--mute)!important}.kicker i{background:var(--red)!important;box-shadow:none!important}
+.board{background:transparent!important;border:0!important;gap:10px!important}
+.board div{background:var(--panel)!important;border:1px solid var(--line);border-radius:14px}
+.board b{color:#fff!important;font-weight:800!important;font-size:clamp(28px,4vw,40px)!important}
+.board div:nth-child(3) b{color:var(--red)!important}
+.board div:nth-child(4) b{font-size:clamp(18px,2.4vw,24px)!important}
+.ticker{background:var(--panel)!important}.tabs{background:rgba(18,18,20,.94)!important}.board div{background:var(--panel)!important}
+.ticker .tag{background:var(--red)!important;font-weight:800!important;font-size:14px!important;text-transform:uppercase}
+.tk button b{color:var(--red)!important}
+.tabs a{font-weight:700!important;font-size:16px!important;text-transform:none!important}
+.tabs a[aria-current=page]{border-color:var(--red)!important}
+.lockc b{color:#fff!important;font-weight:700!important;font-size:14px!important}.lockc.soon b{color:var(--red)!important}
+.ctl::before{background:var(--red)!important}
+.seg button{font-weight:700!important;font-size:16px!important;border-radius:10px!important}
+.seg button:hover{transform:none!important;border-color:#55555c!important}
+.seg button[aria-pressed=true]{background:var(--red)!important;border-color:var(--red)!important;box-shadow:none!important;color:#fff}
+.go{background:var(--red)!important;color:#fff!important;box-shadow:none!important;font-weight:800!important;font-size:18px!important;border-radius:12px!important}
+.go:hover{transform:none!important;filter:brightness(1.08)}
+.thead{background:var(--panel2)!important;border-bottom:2px solid var(--red)}
+.thead h3{font-size:22px!important}
+.ticket{border-radius:16px!important;box-shadow:none!important;transform:none!important}
+.ticket:hover{box-shadow:none!important;transform:none!important;border-color:#45454c!important}
+.tstats strong{font-weight:800!important;font-size:24px!important;color:#fff!important}
+.tstats div:first-child strong{color:var(--good)!important}.tstats div:last-child strong{color:var(--red)!important}
+.ticket li em{color:var(--good)!important;font-weight:800!important;font-size:18px!important}
+.copy{border-color:var(--line)!important}.copy:hover{background:var(--panel2)!important}
+.ou.O{background:var(--good)!important;color:#0b0b0c!important}.ou.U{background:var(--red)!important;color:#fff!important}
+.flex .cash b{color:var(--good)!important;font-weight:800!important;font-size:20px!important}
+.big3 b,.fac b,.ex b,.mult b,.rbig b,.lines3 strong{font-weight:800!important}
+.g{color:var(--good)!important}.m{color:#ededf0!important}.r{color:var(--red)!important}
+.track i{background:var(--red)!important}
+.shead{background:var(--panel2)!important;border-bottom:2px solid var(--red)}
+.hstep>b{background:var(--red)!important}
+.card,.mult div,.ex div{box-shadow:none!important}
+.mult i::after{background:var(--red)!important}
+:focus-visible{outline-color:var(--red)!important}
+.steps li>b{background:var(--red)!important;width:44px!important;height:44px!important;font-size:20px!important;font-weight:800!important;border-radius:50%!important}.steps li{grid-template-columns:44px minmax(0,1fr)!important}
+.bars i{--c:var(--good)}
+.vband h2{font-size:clamp(32px,5vw,48px)!important}
+/* Underdog-style prop cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.pc.lkd{opacity:.45}
+.pc .top{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 0}
+.pc .tg{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mute);letter-spacing:.03em}
+.pc .tg{box-shadow:none!important}.pc .tg.tA{background:var(--red);color:#fff}.pc .tg.tB{background:transparent;border:1px solid var(--red);color:var(--red)}.pc .tg.tC{color:#ededf0}
+.pc .who{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 12px 10px;gap:2px}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--line);font-weight:800;font-size:19px;color:#fff;margin-bottom:6px}
+.av{border-width:3px!important}
+.pc .tp{font-size:12px;font-weight:700;color:#ededf0;letter-spacing:.04em}
+.pc .gm{font-size:12px;color:var(--mute)}
+.pc .nm{font-weight:700;font-size:16px}
+.pc .ln{display:flex;align-items:baseline;gap:6px;justify-content:center;margin-top:4px}
+.pc .ln b{font-size:26px;font-weight:800}.pc .ln span{color:var(--mute);font-size:14px}
+.pc .ln small{color:var(--mute);font-size:12px}
+.pc .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);text-align:center}
+.pc .stats div{padding:8px 4px;font-size:11px;color:var(--mute);font-weight:600}
+.pc .stats div+div{border-left:1px solid var(--line)}
+.pc .stats b{display:block;font-size:17px;font-weight:800;color:#fff}
+.pc .stats b.pos{color:var(--good)}.pc .stats b.neg{color:var(--mute)}
+.pc .sides{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.pc .sides span{display:flex;justify-content:center;align-items:center;gap:6px;min-height:42px;font-weight:700;font-size:14px;color:var(--mute)}
+.pc .sides span+span{border-left:1px solid var(--line)}
+.pc .sides span.on{background:rgba(255,69,69,.14);color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.pc .sides small{font-size:12px;color:var(--mute);font-weight:600}
+.pc .msgs{padding:0 12px 8px;display:grid;gap:4px;text-align:center}
+.pc .ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#18181b}
+.pc .ctrl .alt{width:70px;min-height:36px}
+.pc .ctrl .as{flex-basis:100%;font-size:12px}.pc .ctrl .as:empty{display:none}
+.pc .ctrl .sp{flex:1}
+.pc .ctrl label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);font-weight:600}
+.addb[aria-pressed=true]{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.pinb[aria-pressed=true]{background:#ededf0!important;border-color:#ededf0!important;color:#121214!important}
+.info{color:#ededf0!important}
+</style>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<style>body{padding-top:env(safe-area-inset-top)}.tabs{top:env(safe-area-inset-top)!important}</style>
+</body>
+</html>
