@@ -91,7 +91,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .view[hidden]{display:none}
 </style>
 <div class="ticker" aria-label="Injury and lineup news"><span class="tag">News</span><div class="tk"><div id="tk"><span>Loading the latest injury and lineup news…</span></div></div></div>
-<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#build" data-tab="build">Build slips</a><a href="#how" data-tab="how">How it works</a><a href="#results" data-tab="results">Track record</a><a href="#history" data-tab="history">My slips</a></div></nav>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#build" data-tab="build">Build</a><a href="#history" data-tab="history">My slips</a><a href="#results" data-tab="results">Record</a><a href="#how" data-tab="how">How it works</a></div></nav>
 <div class="view" id="v-build">
 <div class="wrap locks" id="locks" aria-label="Game lock times"></div>
 
@@ -338,7 +338,7 @@ tr.lkd td{opacity:.45}
 </style>
 <div class="view" id="v-history" hidden><section class="vband"><div class="wrap">
 <h2>My slips</h2>
-<p class="lede2">Slips you save are kept on this device. Picks grade themselves as each game finishes (checked every hour), with a final check the next morning.</p>
+<p class="lede2">EdgeBetz can't see your sportsbook account, so tap <b>Save slip</b> on the slips you actually play (build your exact slip in My slip if you changed anything). Saved slips stay on this device. Picks grade themselves as each game finishes (checked every hour), with a final check the next morning.</p>
 <div class="hsum" id="hSum"></div>
 <div class="hlist" id="hList"></div>
 </div></section></div>
@@ -568,6 +568,7 @@ h1,h2,h3{text-transform:none!important;letter-spacing:-.02em!important;font-weig
 .hcard li small{display:block;color:var(--mute);font-size:12px}.hcard li em{font-style:normal;font-weight:800}
 .hst{font-size:11px;font-weight:800;text-align:center;padding:3px 0;border-radius:6px;background:var(--panel2);color:var(--mute)}.hst.hit{background:var(--good);color:#0b0b0c}.hst.miss{background:var(--red);color:#fff}
 .hdel{background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
+@media(max-width:640px){.tabs .wrap{gap:0;justify-content:space-between}.tabs a{padding:0 8px!important;font-size:14px!important;min-height:46px}}
 .readme{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}.why b{color:#fff}
 .pc .tg{box-shadow:none!important}.pc .tg.tA{background:var(--red);color:#fff}.pc .tg.tB{background:transparent;border:1px solid var(--red);color:var(--red)}.pc .tg.tC{color:#ededf0}
 .pc .who{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 12px 10px;gap:2px}
