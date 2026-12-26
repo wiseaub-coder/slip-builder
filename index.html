@@ -91,7 +91,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .view[hidden]{display:none}
 </style>
 <div class="ticker" aria-label="Injury and lineup news"><span class="tag">News</span><div class="tk"><div id="tk"><span>Loading the latest injury and lineup news…</span></div></div></div>
-<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#build" data-tab="build">Build</a><a href="#history" data-tab="history">My slips</a><a href="#results" data-tab="results">Record</a><a href="#how" data-tab="how">How it works</a></div></nav>
+<nav class="tabs" aria-label="Sections"><span class="tabmore" id="tabMore" aria-hidden="true">›</span><div class="wrap" id="tabWrap"><a href="#build" data-tab="build">Build</a><a href="#history" data-tab="history">My slips</a><a href="#results" data-tab="results">Record</a><a href="#how" data-tab="how">How it works</a></div></nav>
 <div class="view" id="v-build">
 <div class="wrap locks" id="locks" aria-label="Game lock times"></div>
 
@@ -479,7 +479,7 @@ db.doc('pool/current').onSnapshot(snap=>{if(snap.exists){live=true;clearTimeout(
 drawPool();build();
 const fmtNews=t=>{const d=new Date(String(t));return isNaN(d)?'':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
 const route=()=>{const h=(location.hash||'#build').slice(1);const tab=['build','how','results','history'].includes(h)?h:'build';if(tab==='history')drawHist();for(const v of ['build','how','results','history'])$('v-'+v).hidden=v!==tab;document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'))};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();{const tw=$('tabWrap'),tm=$('tabMore');const chk=()=>{tm.classList.toggle('on',tw.scrollWidth-tw.clientWidth-tw.scrollLeft>6)};tw.addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);setTimeout(chk,300);chk();const cur=tw.querySelector('[aria-current=page]');addEventListener('hashchange',()=>{const a=tw.querySelector('[aria-current=page]');if(a)a.scrollIntoView({inline:'nearest',block:'nearest'});setTimeout(chk,200)})}
 const mults=[1.3,1.5,1.58,1.8,2.0,2.5];$('multGrid').innerHTML=mults.map(m=>`<div><b>${m.toFixed(2)}x</b><i style="--w:${(100/m).toFixed(0)}%"></i><span>Needs ${Math.round(100/m)}% to break even</span></div>`).join('');
 const steps=[['Minutes','Projected minutes tonight vs the last 10 games.'],['Injuries','Who is out, and how each player did in games without them.'],['Usage','Does his share of the offense rise or fall with those players out?'],['Last 10 at similar minutes','Hit rate in recent games where he played about tonight\'s minutes.'],['Opponent defense','How he did against teams that defend this stat like tonight\'s opponent.'],['Similar players vs this team','How players like him have done against this exact opponent.'],['Price check','Our chance vs the break-even. Only picks that beat it by 3+ points make the board.']];
 $('steps').innerHTML=steps.map((s,i)=>`<li><b>${i+1}</b><div><h4>${s[0]}</h4><p>${s[1]}</p></div></li>`).join('');
@@ -569,6 +569,8 @@ h1,h2,h3{text-transform:none!important;letter-spacing:-.02em!important;font-weig
 .hst{font-size:11px;font-weight:800;text-align:center;padding:3px 0;border-radius:6px;background:var(--panel2);color:var(--mute)}.hst.hit{background:var(--good);color:#0b0b0c}.hst.miss{background:var(--red);color:#fff}
 .hdel{background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
 @media(max-width:640px){.tabs .wrap{gap:0;justify-content:space-between}.tabs a{padding:0 8px!important;font-size:14px!important;min-height:46px}}
+.tabs{position:sticky}.tabmore{position:absolute;right:0;top:0;bottom:0;width:44px;display:none;align-items:center;justify-content:flex-end;padding-right:8px;font-size:26px;font-weight:800;color:var(--red);background:linear-gradient(90deg,transparent,rgba(18,18,20,.96) 55%);pointer-events:none;z-index:2;animation:nudge 1.4s ease-in-out infinite}
+.tabmore.on{display:flex}#tabWrap{scrollbar-width:none}#tabWrap::-webkit-scrollbar{display:none}@keyframes nudge{50%{transform:translateX(3px)}}
 .readme{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}.why b{color:#fff}
 .pc .tg{box-shadow:none!important}.pc .tg.tA{background:var(--red);color:#fff}.pc .tg.tB{background:transparent;border:1px solid var(--red);color:var(--red)}.pc .tg.tC{color:#ededf0}
 .pc .who{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 12px 10px;gap:2px}
