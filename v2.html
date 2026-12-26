@@ -641,13 +641,12 @@ $('rRecent').innerHTML=(d.recent||[]).slice(0,40).map(r=>`<tr><td>${esc(r.date)}
 drawNews(null);drawResults(null);(async()=>{let nLive=false,rLive=false;getFile('news.json').then(d=>{if(d&&!nLive)drawNews(d)});getFile('results.json').then(d=>{if(d&&!rLive)drawResults(d)});let aLive=false;getFile('actuals.json').then(d=>{if(d&&!aLive){S.act=d;drawHist()}});let db=null;try{db=await window.claude?.use?.('db')}catch(e){}if(!db)return;
 db.doc('news/feed').onSnapshot(s=>{if(s.exists){nLive=true;drawNews(s.data())}},()=>{});
 db.doc('results/summary').onSnapshot(s=>{if(s.exists){rLive=true;drawResults(s.data())}},()=>{});db.doc('results/actuals').onSnapshot(s=>{if(s.exists){aLive=true;S.act=s.data();drawHist()}},()=>{})})();
-/* ---- Layout A (Lobby) ---- */
 
 (function(){
 const ICON={build:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>',history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v4a2 2 0 0 0 0 6v4H4v-4a2 2 0 0 0 0-6z"/></svg>',results:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',how:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>'};
 document.querySelectorAll('.tabs a[data-tab]').forEach(a=>{const ic=ICON[a.dataset.tab];if(ic)a.insertAdjacentHTML('afterbegin',ic);if(a.dataset.tab==='how')a.lastChild.textContent='How it works'});
 // header: logo + record pill
-const h1=document.querySelector('.arena h1.logo');if(h1){const top=document.createElement('div');top.className='lb-top';h1.parentNode.insertBefore(top,h1);top.appendChild(h1);top.insertAdjacentHTML('beforeend','<span class="lb-rec" id="lbRec">Record <b>–</b></span>');const km=document.getElementById('poolMeta');if(km){const m=document.createElement('div');m.className='lb-meta';m.id='lbMeta';top.after(m);new MutationObserver(()=>{m.textContent=km.textContent}).observe(km,{childList:true,characterData:true,subtree:true});m.textContent=km.textContent}}
+const h1=document.querySelector('.arena h1.logo');if(h1){const top=document.createElement('div');top.className='lb-top';h1.parentNode.insertBefore(top,h1);top.appendChild(h1);top.insertAdjacentHTML('beforeend','<span class="lb-rec" id="lbRec">Picks hit <b>–</b></span>');const km=document.getElementById('poolMeta');if(km){const m=document.createElement('div');m.className='lb-meta';m.id='lbMeta';top.after(m);new MutationObserver(()=>{m.textContent=km.textContent}).observe(km,{childList:true,characterData:true,subtree:true});m.textContent=km.textContent}}
 // section switcher
 const vb=document.getElementById('v-build');vb.dataset.lb='picks';
 const sw=document.createElement('div');sw.className='lb-sw';sw.innerHTML='<div class="wrap"><button type="button" data-lb="picks" aria-pressed="true">Picks</button><button type="button" data-lb="auto" aria-pressed="false">Auto slips</button><button type="button" data-lb="mine" aria-pressed="false">My slip<i id="lbMyN" hidden>0</i></button></div>';
@@ -699,7 +698,7 @@ drawPool=function(){const q=$('q').value.trim().toLowerCase(),fg=$('fGame').valu
  document.getElementById('lbN').textContent=all.length+' props · sorted by edge';
  tiles()};
 // header record
-const _dr=drawResults;drawResults=function(d){_dr(d);const o=d&&d.overall;const el=document.getElementById('lbRec');if(el)el.innerHTML=o&&o.n?`Record <b>${o.h}–${o.n-o.h}</b>`:'Record <b>–</b>'};
+const _dr=drawResults;drawResults=function(d){_dr(d);const o=d&&d.overall;const el=document.getElementById('lbRec');if(el)el.innerHTML=o&&o.n?`Picks hit <b>${o.h} of ${o.n}</b>`:'Picks hit <b>–</b>'};
 // docked slip bar
 const dk=document.createElement('button');dk.type='button';dk.className='lb-dock';dk.hidden=true;document.body.appendChild(dk);
 dk.addEventListener('click',()=>{location.hash='#build';setLb('mine');window.scrollTo({top:0})});
