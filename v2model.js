@@ -98,7 +98,15 @@ async function edgebetzV2(picks, opt) {
         ap[code] = { l: b.line, q: +cl(q + side1(b.line) - side1(pk.line), 0.02, 0.98).toFixed(3) };
         if (be) ap[code].be = +be.toFixed(3);
       }
+      // the other side (needs Underdog's other multiplier, pk.mo)
+      let po = null;
+      if (pk.mo > 1) {
+        const mOther = 1 - model, shO = sh ? 1 - sh.p : null;
+        po = shO != null ? shO + cl(0.3 * (mOther - shO), -0.04, 0.04) : 0.5 + CAL * (mOther - 0.5);
+        po = +cl(po, 0.02, 0.98).toFixed(3);
+      }
       out[pk.id] = { p: +q.toFixed(3), s: src, l: pk.line, mu: +mean.toFixed(2), sd: +Math.sqrt(v).toFixed(2), mn: Math.round(m) };
+      if (po != null) out[pk.id].po = po;
       if (sh) out[pk.id].sh = sh;
       if (Object.keys(ap).length) out[pk.id].ap = ap;
     } catch (e) { /* skip this pick */ }
