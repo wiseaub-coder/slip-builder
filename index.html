@@ -273,42 +273,154 @@ tr.lkd td{opacity:.45}
 .sub{font-size:28px;margin-top:40px}
 </style>
 <div class="view" id="v-how" hidden>
-<section class="vband"><div class="wrap">
+<section class="vband"><div class="wrap hw">
+
+<div class="hhero">
+<span class="eyebrow">The EdgeBetz method</span>
 <h2>How it works</h2>
-<p class="lede2">Every pick on the board has to beat its price. Here's what the numbers mean, how a pick gets in, and how slips are built.</p>
+<p>Every pick has to beat its price. Here's what the numbers mean, how a pick earns a spot, and how slips get built.</p>
+<div class="hstats">
+<div><b>7</b><span>steps on every prop</span></div>
+<div><b>1</b><span>price to beat</span></div>
+<div><b>2</b><span>second opinions</span></div>
+</div>
+</div>
 
-<h3 class="sub">1. The multiplier tells you the hit rate you need</h3>
-<p class="lede2">Divide 1 by the multiplier. That's how often a pick has to hit just to break even.</p>
+<div class="hsec">
+<div class="hhead"><span class="hnum">01</span><div><h3>The multiplier sets the bar</h3><p>Divide 1 by the multiplier. That's how often a pick has to hit just to break even.</p></div></div>
 <div class="mult" id="multGrid"></div>
+</div>
 
-<h3 class="sub">2. Edge is our chance minus that break-even</h3>
-<p class="lede2">Example: VJ Edgecombe Over 3.5 assists at 1.58x.</p>
-<div class="ex"><div><span>Break-even (1 ÷ 1.58)</span><b>63%</b></div><div><span>Our estimate</span><b style="color:var(--good)">74%</b></div><div><span>Edge</span><b style="color:var(--cyan)">+10.7</b></div></div>
-<p class="lede2">A pick that hits 60% of the time but needs 63% is still a losing pick. A higher-paying pick isn't better unless the gap is bigger. Tap the <b style="color:var(--cyan)">i</b> next to any edge to see its full breakdown.</p>
+<div class="hsec">
+<div class="hhead"><span class="hnum">02</span><div><h3>Edge = our chance minus the bar</h3><p>Example: VJ Edgecombe Over 3.5 assists at 1.58x.</p></div></div>
+<div class="eqn">
+<div><span>Our estimate</span><b class="g">74%</b></div>
+<i>−</i>
+<div><span>Break-even (1 ÷ 1.58)</span><b>63%</b></div>
+<i>=</i>
+<div class="hot"><span>Edge</span><b>+10.7</b></div>
+</div>
+<p class="note">A pick that hits 60% of the time but needs 63% is still a losing pick. A higher-paying pick isn't better unless the gap is bigger. Tap the <b class="ic">i</b> next to any edge to see its full breakdown.</p>
+</div>
 
-<h3 class="sub">3. Playing on PrizePicks or Sleeper</h3>
-<p class="lede2">Our lines come from Underdog. If you play somewhere else, pick your book in the Game plan, then check its lines against the edge board.</p>
+<div class="hsec">
+<div class="hhead"><span class="hnum">03</span><div><h3>Our process, in order</h3><p>The same steps run on every prop, Higher and Lower, on every sportsbook.</p></div></div>
+<ol class="steps" id="steps"></ol>
+</div>
+
+<div class="hsec">
+<div class="hhead"><span class="hnum">04</span><div><h3>Two second opinions</h3><p>Neither one changes our score. They show up beside it so you can decide how much to trust a pick.</p></div></div>
+<div class="duo">
+<div class="op">
+<div class="optop"><span class="opic">◎</span><h4>Sharp book check</h4></div>
+<p>Big sportsbooks like FanDuel set their prices with a lot of money and data behind them. We take their Over and Under prices for the same prop, remove the house cut, and get the chance they're really giving it.</p>
+<div class="chips"><span class="shchip ok">Sharp agrees · FanDuel 60%</span><span class="shchip no">Sharp disagrees · FanDuel 46%</span></div>
+<ul><li><b>Agrees:</b> their chance also clears the break-even. Our process and the market both like it.</li><li><b>Disagrees:</b> the market doesn't see the edge. Still playable, but it's on us alone.</li><li>Want the safest slips? Turn on <i>Only picks the sharp book agrees with</i> in the Game plan.</li></ul>
+</div>
+<div class="op">
+<div class="optop"><span class="opic">⚡</span><h4>Blowout risk</h4></div>
+<p>When a team is favored by 10 or more, the game can be over by the fourth quarter. Starters sit, and overs (especially assists and points) lose their last 8 to 12 minutes.</p>
+<div class="chips"><span class="chip bw">Blowout risk</span><span class="spr">MIA@BOS · spread 12.5</span></div>
+<ul><li>Overs in those games get the tag, and the spread shows on every card.</li><li>Slips use at most 1 of those overs per game. Change it with <i>Max 1 over per possible blowout game</i>.</li><li>Unders aren't affected.</li></ul>
+</div>
+</div>
+</div>
+
+<div class="hsec">
+<div class="hhead"><span class="hnum">05</span><div><h3>Playing on PrizePicks or Sleeper</h3><p>Our lines come from Underdog. Pick your book in the Game plan, then check its lines against the edge board.</p></div></div>
 <div class="howto">
 <div class="hstep"><b>1</b><div><h4>Pick your book and play</h4><p>Choose PrizePicks, then Power or Flex and your slip size. That sets the break-even for every pick. A 6-pick Flex needs about 54% per pick.</p></div></div>
 <div class="hstep"><b>2</b><div><h4>Compare the lines</h4><p>Open the same player in your app. Same number as ours? Do nothing. Different number? Type it into the "PrizePicks line" box on that pick's row. On Sleeper, also type its multiplier.</p></div></div>
 <div class="hstep"><b>3</b><div><h4>The pick is re-scored</h4><p>We rerun the same process at your line. The edge, tier and slips update right away. If the edge drops below +3, the pick says "not usable" and drops out of your slips.</p></div></div>
 </div>
-<p class="lede2" style="margin-top:18px">Example: Quentin Grimes Over 17.5 points on a 6-pick PrizePicks Flex.</p>
-<div class="ex"><div><span>Break-even (6-pick Flex)</span><b>54%</b></div><div><span>Our estimate at 17.5</span><b style="color:var(--good)">62%</b></div><div><span>Edge</span><b style="color:var(--cyan)">+7.7</b></div></div>
-<p class="lede2">PrizePicks had him at 17.5, same as Underdog, so there was nothing to type. If PrizePicks had him at <b>18.5</b>, you'd type 18.5 and our estimate would drop to 59% (+4.7, Tier C). At <b>19.5</b> it's 55% (+1.0), so the pick says not usable and drops out of your slips.</p>
-<p class="lede2">A half point or a point matters. Always check before you lock a slip, especially for picks you pinned or added to My slip.</p>
-
-<h3 class="sub">4. Our process, in order</h3>
-<ol class="steps" id="steps"></ol>
+<p class="note" style="margin-top:16px">Example: Quentin Grimes Over 17.5 points on a 6-pick PrizePicks Flex.</p>
+<div class="ladder">
+<div class="ok"><span>17.5 (same as Underdog)</span><b>62%</b><em>+7.7 · Tier A</em></div>
+<div class="mid"><span>If PrizePicks had 18.5</span><b>59%</b><em>+4.7 · Tier C</em></div>
+<div class="bad"><span>If PrizePicks had 19.5</span><b>55%</b><em>+1.0 · not usable</em></div>
+</div>
+<p class="note">Break-even for a 6-pick Flex is 54%. A half point or a point matters, so always check before you lock a slip, especially for picks you pinned or added to My slip.</p>
+</div>
 
 <div class="cols">
-<div class="card"><h3>The tiers</h3><ul><li><b style="color:var(--lime)">A</b>: edge of +7 or more. Build around these.</li><li><b style="color:#ededf0">B</b>: +5 to +7. Fine in any slip.</li><li><b>C</b>: +3 to +5. Filler only, at most 2 per slip.</li></ul></div>
-<div class="card"><h3>Rules from real losses</h3><ul><li>No rebound unders when either team is missing a big.</li><li>No guard unders when a star teammate is out.</li><li>No 3-pointer unders and no 0.5 lines.</li><li>Nothing paying under 1.4x.</li><li>Re-check the line right before you submit.</li></ul></div>
-<div class="card"><h3>Building slips</h3><ul><li>At most 2 picks per game and 1 per player.</li><li>Blowout risk: when a team is favored by 10+ points, starters can sit the fourth quarter. Overs in those games get a flag, and slips use at most 1 of them per game.</li><li>5–6 pick Flex is the main play: one miss still pays.</li><li>8 picks is a long shot, so play it smaller.</li><li>Predictions turn Flex off: every pick must hit.</li></ul></div>
+<div class="card"><h3>The tiers</h3><div class="tiers"><div><span class="tg a">A</span><p><b>+7 or more.</b> Build around these.</p></div><div><span class="tg b">B</span><p><b>+5 to +7.</b> Fine in any slip.</p></div><div><span class="tg c">C</span><p><b>+3 to +5.</b> Filler only, at most 2 per slip.</p></div></div></div>
+<div class="card"><h3>Rules from real losses</h3><ul class="x"><li>No rebound unders when either team is missing a big.</li><li>No guard unders when a star teammate is out.</li><li>No 3-pointer unders and no 0.5 lines.</li><li>Nothing paying under 1.4x.</li><li>Re-check the line right before you submit.</li></ul></div>
+<div class="card"><h3>Building slips</h3><ul class="ck"><li>2 or 3 picks per game (your choice in the Game plan) and 1 per player.</li><li>No two overs on scorers from the same team, so picks don't work against each other.</li><li>At most 1 over per possible blowout game.</li><li>5–6 pick Flex is the main play: one miss still pays.</li><li>8 picks is a long shot, so play it smaller. Predictions turn Flex off: every pick must hit.</li></ul></div>
 </div>
-<p class="hint" style="margin-top:22px">Our chance blends these checks with the book's price, so estimates lean conservative. Even a 70% pick misses 3 times in 10; the edge shows up over many picks.</p>
+
+<div class="closer"><b>Play the long game.</b> Our chance blends these checks with the book's price, so estimates lean conservative. Even a 70% pick misses 3 times in 10; the edge shows up over many picks, not one slip.</div>
 </div></section>
 </div>
+
+<style id="howstyle">
+#v-how .hw{max-width:980px}
+.hhero{position:relative;overflow:hidden;border-radius:24px;padding:34px 26px 26px;background:radial-gradient(120% 140% at 100% 0%,rgba(255,69,69,.28),transparent 55%),radial-gradient(80% 120% at 0% 100%,rgba(255,69,69,.10),transparent 60%),var(--panel);border:1px solid rgba(255,69,69,.25)}
+.hhero:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:28px solid rgba(255,69,69,.08)}
+.eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);background:rgba(255,69,69,.12);padding:5px 10px;border-radius:99px}
+.hhero h2{font-size:clamp(34px,6vw,52px);margin:12px 0 6px;letter-spacing:-.02em;line-height:1}
+.hhero>p{color:#c9c9cf;font-size:16px;max-width:560px;margin:0}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px;position:relative;z-index:1}
+.hstats div{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.hstats b{display:block;font-size:30px;font-weight:800;color:var(--red);line-height:1}
+.hstats span{font-size:12px;color:var(--mute);font-weight:600}
+.hsec{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+.hhead{display:flex;gap:14px;align-items:flex-start}
+.hnum{flex:0 0 auto;font-size:26px;font-weight:800;color:transparent;-webkit-text-stroke:1.5px var(--red);line-height:1;padding-top:2px;letter-spacing:-.02em}
+.hhead h3{margin:0;font-size:22px;letter-spacing:-.01em}
+.hhead p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#v-how .mult{margin-top:16px}
+#v-how .steps li,#v-how .hstep{background:var(--panel2);border-color:transparent}
+.eqn{display:flex;align-items:stretch;gap:10px;margin-top:16px;flex-wrap:wrap}
+.eqn>div{flex:1 1 140px;background:var(--panel2);border-radius:16px;padding:14px 16px}
+.eqn>div span{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.eqn>div b{display:block;font-size:clamp(32px,5vw,46px);font-weight:800;line-height:1.05}
+.eqn>div b.g{color:var(--good)}
+.eqn>div.hot{background:linear-gradient(135deg,rgba(255,69,69,.95),rgba(200,40,40,.95))}
+.eqn>div.hot span{color:rgba(255,255,255,.8)}
+.eqn>i{align-self:center;font-style:normal;font-size:26px;font-weight:800;color:var(--mute)}
+.note{color:#b9b9c0;font-size:14px;margin:12px 0 0}
+.ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--panel2);color:var(--red);font-size:11px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
+.op{background:var(--panel2);border-radius:18px;padding:18px;border-top:3px solid var(--red)}
+.op:nth-child(2){border-top-color:#f2a649}
+.optop{display:flex;align-items:center;gap:10px}
+.opic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,69,69,.14);color:var(--red);font-size:18px}
+.op:nth-child(2) .opic{background:rgba(242,166,73,.14);color:#f2a649}
+.op h4{margin:0;font-size:17px}
+.op p{color:#c9c9cf;font-size:14px;margin:10px 0}
+.op ul{margin:10px 0 0;padding-left:18px;color:#c9c9cf;font-size:14px;display:grid;gap:6px}
+.op .chips{display:flex;flex-wrap:wrap;gap:6px}
+.op .shchip{margin:0}
+.spr{font-size:12px;color:var(--mute);align-self:center}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ladder div{background:var(--panel2);border-radius:14px;padding:12px;border-left:4px solid var(--good)}
+.ladder .mid{border-left-color:#f2a649}.ladder .bad{border-left-color:var(--red);opacity:.85}
+.ladder span{display:block;font-size:12px;color:var(--mute)}
+.ladder b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.ladder em{font-style:normal;font-size:12px;font-weight:700;color:#c9c9cf}
+@media(max-width:560px){.ladder{grid-template-columns:1fr}.hstats b{font-size:24px}.hhero{padding:26px 18px 18px}.hsec{padding:18px}}
+#v-how .cols{margin-top:18px}
+#v-how .card{border-radius:20px}
+#v-how .card h3{margin-top:0}
+.tiers{display:grid;gap:10px}
+.tiers div{display:flex;gap:12px;align-items:center}
+.tiers p{margin:0;font-size:14px;color:#c9c9cf}
+.tg{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.tg.a{background:var(--red);color:#fff}.tg.b{background:#ededf0;color:#121214}.tg.c{background:var(--panel2);color:#ededf0;border:1px solid var(--line)}
+#v-how ul.x,#v-how ul.ck{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px;color:#c9c9cf}
+#v-how ul.x li,#v-how ul.ck li{position:relative;padding-left:24px}
+#v-how ul.x li:before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:800}
+#v-how ul.ck li:before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:800}
+.closer{margin-top:18px;border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,rgba(255,69,69,.14),rgba(255,69,69,.04));border:1px solid rgba(255,69,69,.25);color:#d6d6db;font-size:14px}
+.closer b{color:#fff}
+#v-how .hhead>div{flex:1;text-align:left;min-width:0}
+#v-how .hhead h3{color:#fff;text-align:left}
+#v-how ul.x,#v-how ul.ck{background:none!important;border:0!important;padding:0!important}
+#v-how .ladder b{color:#fff!important}#v-how .ladder .ok b{color:var(--good)!important}
+#v-how .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#v-how .card h3{font-size:20px;margin-bottom:12px}
+@media(max-width:560px){#v-how .hhead{flex-direction:column;gap:6px}#v-how .eqn>div{flex:1 1 100%}#v-how .eqn>i{display:none}#v-how .hstats span{font-size:11px}}
+</style>
 
 <style>
 .howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:16px}
