@@ -651,7 +651,9 @@ const h1=document.querySelector('.arena h1.logo');if(h1){const top=document.crea
 const vb=document.getElementById('v-build');vb.dataset.lb='picks';
 const sw=document.createElement('div');sw.className='lb-sw';sw.innerHTML='<div class="wrap"><button type="button" data-lb="picks" aria-pressed="true">Picks</button><button type="button" data-lb="auto" aria-pressed="false">Auto slips</button><button type="button" data-lb="mine" aria-pressed="false">My slip<i id="lbMyN" hidden>0</i></button></div>';
 vb.insertBefore(sw,vb.firstChild);
-const setLb=v=>{vb.dataset.lb=v;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===v));window.scrollTo({top:Math.min(window.scrollY,(document.querySelector('.tabs').offsetTop||0)),behavior:'instant'});dock()};
+const setLb=v=>{vb.dataset.lb=v;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===v));window.scrollTo({top:0,behavior:'instant'});dock()};
+window.addEventListener('hashchange',()=>window.scrollTo({top:0,behavior:'instant'}));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)window.scrollTo({top:0,behavior:'smooth'})});
 sw.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b)setLb(b.dataset.lb)});
 // move picks band to the top of Build
 const pb=document.querySelector('.poolband');if(pb)vb.insertBefore(pb,sw.nextSibling);
