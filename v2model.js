@@ -75,6 +75,10 @@ async function edgebetzV2(picks, opt) {
       // sharp book anchor
       if (!C.offers[pid]) C.offers[pid] = (await j(`/api/players/${pid}/match/${mid}/bet-offers`)) || {};
       const offs = (C.offers[pid].offer || []).map(x => x.bet).filter(b => b && b.market && b.market.slug === SLUG[pk.stat]);
+      // data check: the sportsbook's own line for this same stat should be close to Underdog's
+      let bad = null;
+      const fdAny = offs.find(x => x.sportsbook && ['FanDuel', 'DraftKings'].includes(x.sportsbook.name) && x.line != null);
+      if (fdAny && Math.abs(fdAny.line - pk.line) >= Math.max(3, 0.3 * pk.line)) bad = 'Underdog line ' + pk.line + ' vs ' + fdAny.sportsbook.name + ' ' + fdAny.line + ' for this stat';
       let sh = null, q, src;
       for (const bk of ['FanDuel', 'DraftKings', 'Caesars']) {
         const b = offs.find(x => x.sportsbook && x.sportsbook.name === bk && x.odds && x.odds.over != null && x.odds.under != null);
@@ -124,6 +128,7 @@ async function edgebetzV2(picks, opt) {
       out[pk.id] = { p: +q.toFixed(3), s: src, l: pk.line, mu: +mean.toFixed(2), sd: +Math.sqrt(v).toFixed(2), mn: Math.round(m) };
       if (po != null) out[pk.id].po = po;
       out[pk.id].rl = rl; out[pk.id].rr = rr;
+      if (bad) out[pk.id].bad = bad;
       if (sh) out[pk.id].sh = sh;
       if (Object.keys(ap).length) out[pk.id].ap = ap;
     } catch (e) { /* skip this pick */ }
