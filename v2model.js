@@ -1,5 +1,5 @@
-// EdgeBetz v2 scorer (testing). Sharp-anchored, projection-based.
-// Runs in a propsmadness.com page. Never changes v1 p, edge, tiers or sorting.
+// EdgeBetz v2 scorer (official since Dec 26). Sharp-anchored, projection-based.
+// Runs in a propsmadness.com page. The app uses its p for edges, tiers and sorting.
 // Usage: await edgebetzV2(picks, {spreads, mu, oo})  -> {id: {p, s, mu, sd, mn, sh, ap}}
 async function edgebetzV2(picks, opt) {
   opt = opt || {};
@@ -98,7 +98,7 @@ async function edgebetzV2(picks, opt) {
         ap[code] = { l: b.line, q: +cl(q + side1(b.line) - side1(pk.line), 0.02, 0.98).toFixed(3) };
         if (be) ap[code].be = +be.toFixed(3);
       }
-      out[pk.id] = { p: +q.toFixed(3), s: src, mu: +mean.toFixed(1), sd: +Math.sqrt(v).toFixed(1), mn: Math.round(m) };
+      out[pk.id] = { p: +q.toFixed(3), s: src, l: pk.line, mu: +mean.toFixed(2), sd: +Math.sqrt(v).toFixed(2), mn: Math.round(m) };
       if (sh) out[pk.id].sh = sh;
       if (Object.keys(ap).length) out[pk.id].ap = ap;
     } catch (e) { /* skip this pick */ }
