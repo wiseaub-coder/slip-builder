@@ -65,3 +65,35 @@ async function edgebetzMatchup(picks, season = '2026-27', segment = 'last10match
   }
   return out;
 }
+
+// EdgeBetz usage check (on/off). Run on a propsmadness.com page.
+// Input: picks = [{id, pid, mid, stat, dir}]. For each game it reads the lineup, turns every teammate listed OUT
+// "off", and compares the player's per-36 in that stat (and usage) with those teammates off the floor vs his season baseline.
+// Output: {id: {f: per-36 with them off, b: season per-36, u: usage change in points, m: minutes sampled, o: [names off]}}
+async function edgebetzOnOff(picks) {
+  const SLUG = { PTS: 'player-points', REB: 'player-rebounds', AST: 'player-assists', '3PM': 'player-made-threes', PRA: 'player-points-rebounds-assists', PR: 'player-points-rebounds', PA: 'player-points-assists', RA: 'player-rebounds-assists', BLK: 'player-blocks' };
+  const J = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+  const lineups = {}, calls = {}, out = {};
+  const lu = async mid => lineups[mid] || (lineups[mid] = await J(`/api/matches/${mid}/nba/lineups`));
+  for (const p of picks) {
+    const slug = SLUG[p.stat]; if (!slug || !p.pid || !p.mid) continue;
+    const L = await lu(p.mid); if (!L || !L.home || !L.away) continue;
+    const has = s => [...(s.starters || []), ...(s.bench || [])].some(x => x.player && x.player.id === p.pid);
+    const side = has(L.home) ? L.home : has(L.away) ? L.away : null; if (!side) continue;
+    const opp = side === L.home ? L.away : L.home;
+    const outs = (side.injuries || []).filter(x => x.injury && x.injury.status === 'out' && x.player);
+    if (!outs.length) continue;
+    const key = `${p.mid}|${side.teamId}|${slug}`;
+    if (!calls[key]) calls[key] = fetch(`/api/matches/${p.mid}/nba/lineups-statistics/${slug}?seasonReference=current`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ team: { teamId: side.teamId, players: outs.map(x => ({ playerId: x.player.id, isOn: false })) }, opponent: { teamId: opp.teamId, players: [] } }) }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const R = await calls[key]; if (!R || !R.team) continue;
+    const me = (R.team.players || []).find(x => x.id === p.pid); if (!me || !me.filtered || !me.baseline) continue;
+    const per36 = s => { const st = (s.stats || [])[0]; return st ? st.valuePer36 : null; };
+    const f = per36(me.filtered), b = per36(me.baseline); if (f == null || b == null) continue;
+    // name only the absent teammates who actually played real minutes this season
+    const played = new Map((R.team.players || []).map(x => [x.id, x.baseline ? x.baseline.minutesPerGame * x.baseline.games : 0]));
+    const o = outs.filter(x => (played.get(x.player.id) || 0) >= 150).map(x => `${(x.player.firstName || '')[0] || ''}. ${x.player.lastName}`);
+    if (!o.length) continue;
+    out[p.id] = { f: Math.round(f * 100) / 100, b: Math.round(b * 100) / 100, u: Math.round(((me.filtered.usagePercentage || 0) - (me.baseline.usagePercentage || 0)) * 10) / 10, m: Math.round((me.filtered.games || 0) * (me.filtered.minutesPerGame || 0)), o };
+  }
+  return out;
+}
