@@ -597,7 +597,7 @@ $('sheet').innerHTML=`<div class="shead"><div><h3 id="sTitle">${esc(p.player)}</
 <p class="why">${isPP()?`On a PrizePicks ${ppSize()}-pick ${ppMode()} Play, each pick has to hit about ${Math.round(need*100)}% of the time for the slip to break even.`:`At ${p.mult.toFixed(2)}x, this pick has to hit ${Math.round(need*100)}% of the time just to break even (1 ÷ ${p.mult.toFixed(2)}).`} We estimate ${Math.round(p.p*100)}%, so the edge is ${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)} points.</p>
 ${p.uline!=null&&f.length?`<p class="hint">The checks below are at Underdog's line of ${p.line}. Our chance above is re-scored at your line of ${p.uline}.</p>`:''}${f.length?`<div class="fac">${f.join('')}</div>`:'<p class="why">Detailed checks aren\'t available for this pick.</p>'}
 ${p.rule||p.brule?`<p class="why" style="color:var(--bad)">${p.rule?'Breaks a rule: '+esc(p.rule):esc(p.brule)}. We don't use it in slips.</p>`:''}${!p.rule&&!p.brule&&!isEdge(p)?`<p class="why" style="color:var(--bad)">Not enough edge: we need at least +3 to use it in slips.</p>`:''}${p.note?`<p class="why" style="color:var(--bad)">${esc(p.note)}</p>`:''}
-<p class="hint">Our chance blends these checks with Underdog's market price, so it leans conservative. Colors: lime is strong, cyan is fair, pink is weak.</p></div>`;
+<p class="hint">Our chance blends these checks with Underdog's market price, so it leans conservative. Colors: green is strong, white is fair, red is weak.</p></div>`;
 lastFocus=document.activeElement;$('scrim').classList.add('on');$('sClose').focus();$('sClose').onclick=closeInfo}
 function closeInfo(){$('scrim').classList.remove('on');if(lastFocus)lastFocus.focus()}
 $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeInfo()});
@@ -917,6 +917,8 @@ details.lbx .ctrl{margin-top:8px}
 #v-build .mine>h2,#v-build .mine>p.hint{display:none!important}
 #v-build[data-lb=mine] .mine{padding-top:6px}
 .ticker{font-size:13px}
+.scrim{z-index:120!important}
+@media(max-width:820px){.scrim{padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;align-items:end}.sheet{max-height:calc(100dvh - 24px)!important;padding-bottom:12px}}
 </style>
 </body>
 </html>
