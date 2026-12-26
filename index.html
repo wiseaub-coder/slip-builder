@@ -360,7 +360,7 @@ tr.lkd td{opacity:.45}
 <div class="card"><h3>Building slips</h3><ul class="ck"><li>2 or 3 picks per game (your choice in the Game plan) and 1 per player.</li><li>No two overs on scorers from the same team, so picks don't work against each other.</li><li>At most 1 over per possible blowout game.</li><li>5–6 pick Flex is the main play: one miss still pays.</li><li>8 picks is a long shot, so play it smaller. Predictions turn Flex off: every pick must hit.</li></ul></div>
 </div>
 
-<div class="closer"><b>Play the long game.</b> Our chance blends these checks with the book's price, so estimates lean conservative. Even a 70% pick misses 3 times in 10; the edge shows up over many picks, not one slip.</div>
+<div class="closer"><b>Play the long game.</b> Our chance starts from the sharp sportsbook market and our own projection can only nudge it, so estimates lean conservative. Even a 70% pick misses 3 times in 10; the edge shows up over many picks, not one slip.</div>
 </div></section>
 </div>
 
@@ -588,7 +588,7 @@ $('count').addEventListener('change',()=>{save();build()});$('book').addEventLis
 const rate=s=>{const m=/^(\d+)\/(\d+)$/.exec(String(s||''));return m&&+m[2]>0?{h:+m[1],n:+m[2],r:+m[1]/+m[2]}:null};
 const cls=r=>r>=.65?'g':r>=.55?'m':'r';
 let lastFocus=null;
-function openInfo(id){const p=S.pool.find(x=>x.id===id);if(!p)return;const d=(S.meta&&S.meta.details&&S.meta.details[id])||{};const need=p.need;const over=p.dir==='O';const f=[];
+function openInfo(id){const p=S.pool.find(x=>x.id===id);if(!p)return;const d0=(S.meta&&S.meta.details&&S.meta.details[id])||{};const v2e=typeof v2Of==='function'?v2Of(p):null;const d=v2e?{...d0,proj:v2e.mu!=null?Math.round(v2e.mu*10)/10:d0.proj,min:v2e.mn!=null?v2e.mn:d0.min}:d0;const need=p.need;const over=p.dir==='O';const f=[];
 if(d.proj!=null){const diff=over?(d.proj-p.line)/p.line:(p.line-d.proj)/p.line;f.push(`<div><span>Projection</span><b class="${diff>=.15?'g':diff>=.05?'m':'r'}">${esc(d.proj)}</b><small>Our projected ${esc(statName[p.stat]||p.stat)} at tonight's minutes vs the ${p.line} line (${diff>=0?'+':''}${Math.round(diff*100)}% ${over?'over':'under'})</small></div>`)}
 if(d.min!=null)f.push(`<div><span>Minutes</span><b class="${over?(d.min>=d.l10min?'g':'m'):(d.min<=d.l10min-2?'g':'m')}">${esc(d.min)}</b><small>Projected tonight vs ${esc(d.l10min)} a game over the last 10${!over&&d.min<=d.l10min-2?' (minutes cut, which helps an under)':''}</small></div>`);
 const row=(t,s,txt)=>{const r=rate(s);if(r)f.push(`<div><span>${t}</span><b class="${cls(r.r)}">${r.h}/${r.n}</b><small>${txt} (${Math.round(r.r*100)}%)</small></div>`)};
@@ -606,7 +606,7 @@ $('sheet').innerHTML=`<div class="shead"><div><h3 id="sTitle">${esc(p.player)}</
 <p class="why">${isPP()?`On a PrizePicks ${ppSize()}-pick ${ppMode()} Play, each pick has to hit about ${Math.round(need*100)}% of the time for the slip to break even.`:`At ${p.mult.toFixed(2)}x, this pick has to hit ${Math.round(need*100)}% of the time just to break even (1 ÷ ${p.mult.toFixed(2)}).`} We estimate ${Math.round(p.p*100)}%, so the edge is ${p.edge>=0?'+':''}${(p.edge*100).toFixed(1)} points.</p>
 ${p.uline!=null&&f.length?`<p class="hint">The checks below are at Underdog's line of ${p.line}. Our chance above is re-scored at your line of ${p.uline}.</p>`:''}${f.length?`<div class="fac">${f.join('')}</div>`:'<p class="why">Detailed checks aren\'t available for this pick.</p>'}
 ${p.rule||p.brule?`<p class="why" style="color:var(--bad)">${p.rule?'Breaks a rule: '+esc(p.rule):esc(p.brule)}. We don't use it in slips.</p>`:''}${!p.rule&&!p.brule&&!isEdge(p)?`<p class="why" style="color:var(--bad)">Not enough edge: we need at least +3 to use it in slips.</p>`:''}${p.note?`<p class="why" style="color:var(--bad)">${esc(p.note)}</p>`:''}
-<p class="hint">Our chance blends these checks with Underdog's market price, so it leans conservative. Colors: green is strong, white is fair, red is weak.</p></div>`;
+<p class="hint">Where our chance comes from: when FanDuel or DraftKings prices this prop, we start from their number (with the house cut removed) and our projection can move it only a few points. When there's no sharp line, it's our projection of his minutes and per-minute production, pulled toward 50% so it stays conservative. The hit rates above are supporting evidence you can check, not the score itself. Colors: green is strong, white is fair, red is weak.</p></div>`;
 lastFocus=document.activeElement;$('scrim').classList.add('on');$('sClose').focus();$('sClose').onclick=closeInfo}
 function closeInfo(){$('scrim').classList.remove('on');if(lastFocus)lastFocus.focus()}
 $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeInfo()});
