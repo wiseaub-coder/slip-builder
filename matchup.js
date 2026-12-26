@@ -1,21 +1,25 @@
 // EdgeBetz matchup check. Run on a propsmadness.com page.
 // Input: picks = [{id, pid (PropsMadness player id), mid (tonight's match id), stat, dir}]
 // Output: {id: {s: score -1..1 for the pick's side, f: [[label, rank, e], ...]}}  e: 1 helps an over, -1 hurts it, 0 neutral
-// Ranks: 1 = opponent allows the least (tough), 30 = allows the most (easy).
-async function edgebetzMatchup(picks, season = '2026-27') {
+// Ranks: 1 = opponent allows the least (tough), 30 = allows the most (easy). Pace: 1 = fastest.
+// Uses the opponent's last-10-game ranks where PropsMadness has them; play types use season ranks.
+async function edgebetzMatchup(picks, season = '2026-27', segment = 'last10matches') {
   const sc = r => (r - 15.5) / 14.5;
   const J = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   const cache = {};
   const prof = async (pid, mid) => {
     if (cache[pid]) return cache[pid];
-    const [ms, z, pt, st] = await Promise.all([
+    const [ms, z, pt, st, seg] = await Promise.all([
       J(`/api/players/${pid}/match-statistics?seasonReference=current`),
       J(`/api/players/${pid}/points/shooting-zone?seasonReference=current`),
       J(`/api/players/${pid}/points/playtype?seasonReference=current`),
-      J(`/api/players/${pid}/season/${season}/points/by-shot-type/regular`)]);
+      J(`/api/players/${pid}/season/${season}/points/by-shot-type/regular`),
+      J(`/api/team-rankings/season/current/by-match/${segment}/player/${pid}`)]);
     const rows = (ms && (ms.matchPlayerStatistics || ms)) || [];
     const row = rows.find(x => x.match && x.match.id === mid) || rows.find(x => !x.statistics) || {};
-    return (cache[pid] = { R: row.opponentStatistics || {}, z: (z && z.points) || {}, pt: (pt && pt.points) || {}, st: (st && st.pointsByShotType) || {} });
+    // last-10 ranks (zones, shot types, pace, 3PA, assists, rebounds) override season ranks; play types stay season-long
+    const l10 = (seg && seg.opponentRankings && seg.opponentRankings[String(mid || (row.match && row.match.id))]) || {};
+    return (cache[pid] = { R: { ...(row.opponentStatistics || {}), ...l10 }, z: (z && z.points) || {}, pt: (pt && pt.points) || {}, st: (st && st.pointsByShotType) || {} });
   };
   const ZONES = [['restrictedArea', 'restrictedAreaPointsAllowed', 'At the rim'], ['inThePaint', 'inThePaintNonRAPointsAllowed', 'Paint (non-rim)'], ['midRange', 'midRangePointsAllowed', 'Mid-range'], ['leftCornerThree', 'leftCornerPointsAllowed', 'Left-corner 3s'], ['rightCornerThree', 'rightCornerPointsAllowed', 'Right-corner 3s'], ['aboveTheBreakThree', 'aboveTheBreakPointsAllowed', 'Above-break 3s']];
   const PLAYS = [['transition', 'Transition'], ['isolation', 'Isolation'], ['pickAndRollBallHandler', 'Pick-and-roll handler'], ['pickAndRollRollMan', 'Roll man'], ['postUp', 'Post-ups'], ['spotUp', 'Spot-ups'], ['handoff', 'Handoffs'], ['offScreen', 'Off screens'], ['putback', 'Putbacks'], ['freeThrows', 'Free throws']].map(([k, l]) => [k, k + 'PointsAllowed', l]);
