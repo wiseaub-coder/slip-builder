@@ -77,7 +77,7 @@ async function edgebetzV2(picks, opt) {
       const offs = (C.offers[pid].offer || []).map(x => x.bet).filter(b => b && b.market && b.market.slug === SLUG[pk.stat]);
       // data check: the sportsbook's own line for this same stat should be close to Underdog's
       let bad = null;
-      const fdAny = offs.find(x => x.sportsbook && ['FanDuel', 'DraftKings'].includes(x.sportsbook.name) && x.line != null);
+      const fdAny = offs.find(x => x.sportsbook && ['FanDuel', 'DraftKings'].includes(x.sportsbook.name) && x.line != null && x.odds && x.odds.over != null && x.odds.under != null); // main lines only (alternate lines have one side)
       if (fdAny && Math.abs(fdAny.line - pk.line) >= Math.max(3, 0.3 * pk.line)) bad = 'Underdog line ' + pk.line + ' vs ' + fdAny.sportsbook.name + ' ' + fdAny.line + ' for this stat';
       let sh = null, q, src;
       for (const bk of ['FanDuel', 'DraftKings', 'Caesars']) {
