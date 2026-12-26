@@ -98,6 +98,22 @@ async function edgebetzV2(picks, opt) {
         ap[code] = { l: b.line, q: +cl(q + side1(b.line) - side1(pk.line), 0.02, 0.98).toFixed(3) };
         if (be) ap[code].be = +be.toFixed(3);
       }
+      // reliability badge: how solid is this number (side-independent)
+      const rr = []; let sc = 0;
+      if (sh) {
+        sc += 2; rr.push('+' + (sh.b === 'FD' ? 'FanDuel' : sh.b === 'DK' ? 'DraftKings' : 'Caesars') + ' prices this prop');
+        if (sh.l === pk.line) { sc += 1; rr.push('+Same line as Underdog'); } else { sc -= 1; rr.push('-Sharp line is ' + sh.l + ', so we adjusted'); }
+        const gap = Math.abs(model - sh.p);
+        if (gap <= 0.06) { sc += 1; rr.push('+Our projection agrees with the market'); } else if (gap > 0.12) { sc -= 1; rr.push('-Our projection and the market disagree'); }
+      } else { sc -= 1; rr.push('-No sharp line, projection only'); }
+      if (opt.early) { sc -= 1; rr.push('-Early lines, lineups not set'); }
+      else if (side.status === 'confirmed') { sc += 1; rr.push('+Lineup confirmed'); }
+      else { sc -= 1; rr.push('-Lineup not confirmed yet'); }
+      const mins = L10.map(mn), msd = Math.sqrt(mins.reduce((s, x) => s + (x - l10min) ** 2, 0) / Math.max(1, mins.length - 1));
+      if (G.length < 8) { sc -= 1; rr.push('-Only ' + G.length + ' games played'); }
+      else if (Math.abs(em - l10min) <= 3 && msd <= 5) { sc += 1; rr.push('+Steady minutes lately'); }
+      else if (Math.abs(em - l10min) > 5 || msd > 7) { sc -= 1; rr.push('-Minutes have been swinging'); }
+      const rl = sc >= 4 ? 'S' : sc >= 1 ? 'F' : 'K';
       // the other side (needs Underdog's other multiplier, pk.mo)
       let po = null;
       if (pk.mo > 1) {
@@ -107,6 +123,7 @@ async function edgebetzV2(picks, opt) {
       }
       out[pk.id] = { p: +q.toFixed(3), s: src, l: pk.line, mu: +mean.toFixed(2), sd: +Math.sqrt(v).toFixed(2), mn: Math.round(m) };
       if (po != null) out[pk.id].po = po;
+      out[pk.id].rl = rl; out[pk.id].rr = rr;
       if (sh) out[pk.id].sh = sh;
       if (Object.keys(ap).length) out[pk.id].ap = ap;
     } catch (e) { /* skip this pick */ }
